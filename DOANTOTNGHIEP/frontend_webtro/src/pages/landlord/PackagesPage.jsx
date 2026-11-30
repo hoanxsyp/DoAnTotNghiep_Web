@@ -81,7 +81,6 @@ const PackagesPage = () => {
       const payload = {
         listingId: Number(form.listingId),
         packageId: buyPkg.id,
-        paymentMethod: 'SANDBOX',
         returnUrl: RETURN_URL,
       };
       if (coupon?.valid || form.couponCode) payload.couponCode = form.couponCode.trim().toUpperCase();

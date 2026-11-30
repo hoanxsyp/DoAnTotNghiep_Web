@@ -113,7 +113,7 @@ const PaymentsPage = () => {
                     <TableCell><Chip size="small" color={st.color} label={p.statusLabel || st.label} /></TableCell>
                     <TableCell><Typography variant="caption">{formatDateTime(p.paidAt || p.createdAt)}</Typography></TableCell>
                     <TableCell align="right">
-                      {p.status === 'PENDING' && (
+                      {p.status === 'PENDING' && p.paymentMethod !== 'VNPAY' && (
                         <Button size="small" color="error" onClick={() => setCancelTarget(p)}>Hủy</Button>
                       )}
                     </TableCell>

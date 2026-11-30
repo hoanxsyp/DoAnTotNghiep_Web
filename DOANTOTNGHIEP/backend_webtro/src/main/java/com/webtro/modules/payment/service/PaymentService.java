@@ -14,6 +14,7 @@ import org.springframework.data.domain.Pageable;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Map;
 
 /**
  * Nghiệp vụ thanh toán mua gói đẩy tin (canonical 4.9, mục 6, {@code [§3.14]}, {@code [§8.2]}).
@@ -61,6 +62,8 @@ public interface PaymentService {
      */
     PaymentResponse getPayment(Long id, Long currentUserId, boolean canManage);
 
+    PaymentResponse getPaymentByTransactionCode(String code, Long currentUserId, boolean canManage);
+
     /** Lịch sử thanh toán của tôi ({@code GET /api/payments/my}). */
     PaymentHistoryResponse getMyPayments(Long userId, MyPaymentFilter filter, Pageable pageable);
 
@@ -72,6 +75,9 @@ public interface PaymentService {
      * chống replay, kiểm khớp số tiền.
      */
     PaymentCallbackResponse handleCallback(PaymentCallbackRequest request);
+
+    /** Xác thực và ghi nhận thông báo kết quả từ VNPAY Sandbox. */
+    PaymentCallbackResponse handleVnpayIpn(Map<String, String> params);
 
     // ------------------------- Quản trị (PAYMENT_MANAGE) -------------------------
 

@@ -50,6 +50,14 @@ public class AppProperties {
         private String returnUrl = "http://localhost:5173/quan-ly/thanh-toan/ket-qua";
         private String callbackSecret = "";
         private Duration pendingTimeout = Duration.ofMinutes(30);
+        private Vnpay vnpay = new Vnpay();
+    }
+
+    @Getter
+    @Setter
+    public static class Vnpay {
+        private String tmnCode = "";
+        private String hashSecret = "";
     }
 
     @Getter
