@@ -1,0 +1,38 @@
+
+## FB-TEST (100 câu)
+label                   v1          fb_v1          fb_v2 support
+TOTAL        92.71 P 92/R 94  94.08 P 92/R 96  94.67 P 93/R 96 305
+DATETIME             88.00          72.00          69.23 12
+LOCATION             96.51          96.00          96.51 87
+POI                  90.48          90.48          92.68 19
+PRICE_MAX            95.50          97.25          95.50 55
+RADIUS               50.00         100.00         100.00 3
+ROOM_REF            100.00          80.00          80.00 2
+ROOM_TYPE            95.77          97.87          99.28 69
+UTILITY              86.49          91.67          93.22 58
+
+## GOLD (28 câu)
+label                   v1          fb_v1          fb_v2 support
+TOTAL        91.43 P 90/R 93  92.09 P 91/R 93  93.53 P 93/R 94 69
+DATETIME             76.92          80.00          76.92 13
+LOCATION            100.00         100.00         100.00 17
+POI                 100.00         100.00         100.00 1
+PRICE_MAX            95.24          95.24          95.24 10
+RADIUS               66.67          66.67          66.67 1
+ROOM_REF             90.91          90.91         100.00 5
+ROOM_TYPE            96.00         100.00         100.00 12
+UTILITY              88.89          84.21          94.74 10
+
+## SYN500 (500 câu)
+label                   v1          fb_v1          fb_v2 support
+TOTAL        86.81 P 80/R 94  88.02 P 82/R 95  88.60 P 83/R 94 851
+AREA_MIN             94.12          97.14         100.00 35
+DATETIME             89.52          88.46          88.35 100
+LOCATION             95.95          95.40          94.74 85
+POI                  94.12          92.65          94.03 65
+PRICE_MAX            93.69          95.33          91.43 55
+PRICE_MIN            64.52          72.73          72.22 15
+RADIUS               95.24          98.36          98.36 30
+ROOM_REF             92.55          92.11          93.14 295
+ROOM_TYPE            81.28          80.83          85.25 85
+UTILITY              58.33          66.36          65.77 86

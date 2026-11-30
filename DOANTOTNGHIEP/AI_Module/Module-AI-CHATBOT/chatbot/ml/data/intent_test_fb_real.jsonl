@@ -1,0 +1,100 @@
+{"text": "p này bao nhiêu ạ?", "intent": "room_detail", "source": "fb_comment"}
+{"text": "Có phòng có gác xép không ạ", "intent": "room_detail", "source": "fb_comment"}
+{"text": "Em cần tìm trọ ~2tr5, 1 người ở, vskk, không chung chủ ạ", "intent": "search_room", "source": "fb_post"}
+{"text": "em cần tìm phòng trọ tc 3tr ạ", "intent": "search_room", "source": "fb_post"}
+{"text": "Mình cần tìm phòng trọ ở 1 mình cho nữ. Tc dưới 3tr. Y/c có vskk, có khu nấu ăn riêng càng tốt, thang máy, phòng thoáng. Gần khu bv Bạch Mai hoặc quanh Ngã tư sở, Ngã tư Lê trọng Tấn, Đống Đa, Hà Nội Bác nào có phòng tiện nghi vui lòng cmt ảnh phòng + giá phòng. Em chủ động ib trước. Xin đa tạ", "intent": "search_room", "source": "fb_post"}
+{"text": "Em cần tìm trọ ở khu vực Đống Đa/Cầu Giấy/Mỹ Đình ạ (Chỉ ở 1 mình, không muốn ghép). Giá phòng dưới 2tr, có vệ sinh khép kín, nấu ăn riêng, có nóng lạnh (không cần điều hòa).", "intent": "search_room", "source": "fb_post"}
+{"text": "tìm phòng tc 5tr full đồ", "intent": "search_room", "source": "fb_post"}
+{"text": "tìm phòng ở loanh quanh khu htm gần ga metro ạ (>700m) budget 4tr3 đổ lại", "intent": "search_room", "source": "fb_post"}
+{"text": "Tìm phòng trọ ở 1 người giá khoảng 2tr gần đại học dược hn", "intent": "search_room", "source": "fb_post"}
+{"text": "Em cần tìm phòng đơn cho nam gần ĐH Y Hà Nội, tài chính quanh 2tr/tháng ạ", "intent": "search_room", "source": "fb_post"}
+{"text": "cần tìm phòng khu vực ngã tư sở ạ", "intent": "search_room", "source": "fb_post"}
+{"text": "em đang cần tìm trọ đơn 1 người giá tầm 2tr đổ xuống quanh khu vực cầu giấy. Ai có liên hệ iem ví ạ", "intent": "search_room", "source": "fb_post"}
+{"text": "em tìm phòng đơn cho 2 chị em (vì không ở nhiều nên chỉ cần căn bé, sạch sẽ, mới), tc dưới 2tr ạ", "intent": "search_room", "source": "fb_post"}
+{"text": "tài chính 3tr5 trở xuống (2ng ở) em cần tìm trọ ở xung quanh khu vực vĩnh tuy , gần uneti càng tốt , k chung chủ , vskk", "intent": "search_room", "source": "fb_post"}
+{"text": "Tìm phòng 1n1k tc 5tr5 quay đầu quanh kv trung kính, trung hoà, trần thái tông cầu giấy", "intent": "search_room", "source": "fb_post"}
+{"text": "cần tìm trọ thiết kế đẹp, rộng tại hoàng quốc việt. budget 5-6m", "intent": "search_room", "source": "fb_post"}
+{"text": "này OK này", "intent": "out_of_scope", "source": "fb_comment"}
+{"text": "hỏi đi", "intent": "out_of_scope", "source": "fb_comment"}
+{"text": "Còn ko ạ", "intent": "room_detail", "source": "fb_comment"}
+{"text": "Ib mk giúp mk nhé", "intent": "out_of_scope", "source": "fb_comment"}
+{"text": "Còn k b", "intent": "room_detail", "source": "fb_comment"}
+{"text": "E xin thông tin phòng ạ", "intent": "room_detail", "source": "fb_comment"}
+{"text": "Còn phòng k bạn", "intent": "room_detail", "source": "fb_comment"}
+{"text": "tìm 1 phòng trong nhà nguyên căn budget 2m3 đổ xuống ạ", "intent": "search_room", "source": "fb_post"}
+{"text": "bớt dk xíu k ạ", "intent": "room_detail", "source": "fb_comment"}
+{"text": "Còn không ạ", "intent": "room_detail", "source": "fb_comment"}
+{"text": "Tài chính 2tr tìm phòng nhà nguyên căn điện nước giá dân", "intent": "search_room", "source": "fb_post"}
+{"text": "Em cần tìm trọ khu vực Phương Mai, gần bệnh viện Lão Khoa Trung Ương, nữ, ở ghép cũng được ạ", "intent": "search_room", "source": "fb_post"}
+{"text": "em cần tìm trọ kv cầu giấy, đống đa, ba đình , hồ tây ở đc ngay ạ budget dưới 3tr yc có thể nuôi chó", "intent": "search_room", "source": "fb_post"}
+{"text": "P còn k ạ", "intent": "room_detail", "source": "fb_comment"}
+{"text": "vệ sinh khép kín ko ạ?", "intent": "room_detail", "source": "fb_comment"}
+{"text": "Còn p kh ạ", "intent": "room_detail", "source": "fb_comment"}
+{"text": "phòng còn ko ạ", "intent": "room_detail", "source": "fb_comment"}
+{"text": "Còn kh ạ", "intent": "room_detail", "source": "fb_comment"}
+{"text": "Còn phòng khác k ạ", "intent": "room_detail", "source": "fb_comment"}
+{"text": "Tìm phòng tài chính 3tr5 đổ xuống, vskk không chung chủ.", "intent": "search_room", "source": "fb_post"}
+{"text": "Gấp ạ e cần tìm phòng gần đại học thuỷ lợi tài chính 3tr có vskk , nl ,đh giờ giấc tự do e muốn cuối tháng chuyển vào luôn e ở 2ng", "intent": "search_room", "source": "fb_post"}
+{"text": "tài chính 3-4 triệu em tìm phòng trọ gần nhân chính , quan nhân tiêu chí : - phòng rộng rãi , thoáng mát , có cửa sổ - có máy giặt trong phòng", "intent": "search_room", "source": "fb_post"}
+{"text": "Em cần tìm phòng trọ gần đại học Tài nguyên và môi trường, bác nào có phòng inbox với ạ. Tài chính từ 1.8-2.5tr , điều hoà, nóng lạnh, vskk, có chỗ nấu ăn.", "intent": "search_room", "source": "fb_post"}
+{"text": "Gấp gấp Em tìm trọ đơn quanh Cầu Giấy ( bán kính tầm 4km quanh khu đó, đổ lên mạn hồ tây càng tốt ) Tài chính đẹp thì 4tr quay đầu Em đang cần gấp anh chị có ib trực tiếp em luôn nhé ạ Em ưu tiên làm việc với chủ nhà ạ, các bạn pass phòng nữa", "intent": "search_room", "source": "fb_post"}
+{"text": "Mình cần tìm trọ đơn <2m gần ga tàu là được, ưu tiên ga phùng khoang hoặc đường nguyễn trãi", "intent": "search_room", "source": "fb_post"}
+{"text": "Bỏ phố về quê ah", "intent": "out_of_scope", "source": "fb_comment"}
+{"text": "ở HN còn uống bia chứ", "intent": "out_of_scope", "source": "fb_comment"}
+{"text": "mình qtam ak", "intent": "out_of_scope", "source": "fb_comment"}
+{"text": "chị chụp ảnh phòng cho em chưaaaaa", "intent": "room_detail", "source": "fb_comment"}
+{"text": "E muốn tìm phòng khu vực Cầu giấy vào ở luôn tc 4-5tr ạ", "intent": "search_room", "source": "fb_post"}
+{"text": "Mình muốn tìm Phòng trọ khép kín gần Bệnh viện Phụ sản Trung ương, 43 Tràng Thị ở tầm 2-3 tháng, Bán kính tầm 300m đổ lại càng tốt ạ.", "intent": "search_room", "source": "fb_post"}
+{"text": "Mình cần tìm phòng từ 5tr đến 6tr khu vực Quan Hoa, Nguyễn Khánh Toàn ạ", "intent": "search_room", "source": "fb_post"}
+{"text": "Em cần tìm phòng quanh khu vực thanh xuân, đống đa budget 4tr quay đầu ạ", "intent": "search_room", "source": "fb_post"}
+{"text": "[TÌM PHÒNG TRỌ - KHU VỰC HOÀNG MAI, ĐỐNG ĐA, HAI BÀ TRƯNG] Hi mọi người, mình cần tìm phòng cho mình là NỮ, đang tìm phòng ở khu vực các quận Hai Bà Trưng, Đống Đa, Hoàng Mai (ưu tiên các tuyến phố quanh Trương Định, Tân Mai, Vĩnh Tuy, Bạch Mai,...). Mình cần phòng:", "intent": "search_room", "source": "fb_post"}
+{"text": "em xin giá", "intent": "room_detail", "source": "fb_comment"}
+{"text": "Mình cần tìm phòng khi vực hà nội 5 người ở mình là dân xe ôm công nghệ ai có nhà nguyên căn hoặc phòng trọ giá khoảng 6tr đổ lại gọi mình nhé[SĐT]", "intent": "search_room", "source": "fb_post"}
+{"text": "Em cần tìm phòng trọ khu Mỹ Đình , budget dưới 3 triệu/tháng ạ . Em là sinh viên, ở khá yên tĩnh và gọn gàng. Anh/chị/bạn nào biết phòng phù hợp hoặc đang cần pass phòng thì em cảm ơn ạ", "intent": "search_room", "source": "fb_post"}
+{"text": "Tìm phòng gần ĐH Thương Mại Budget: 3,5-4tr ( có thể hơn 1 tí) Có ban công càng tốt hoặc cửa sổ lớn", "intent": "search_room", "source": "fb_post"}
+{"text": "Giá s ạ", "intent": "room_detail", "source": "fb_comment"}
+{"text": "P giá sao ạ", "intent": "room_detail", "source": "fb_comment"}
+{"text": "Giờ tìm phòng 1 mk tc<2tr khó thế hả mn, toàn phòng bé tí như qu*n t*i huhu. Ai có phòng quanh kv Ba Đình, Ngọc Hà, Giảng Võ hay pass phòng k ạ??", "intent": "search_room", "source": "fb_post"}
+{"text": "Em cần tìm phòng vskk tc 2tr5 đến 3tr", "intent": "search_room", "source": "fb_post"}
+{"text": "Ở khu cầu diễn có còn căn naào dạng như này k ạ tài chính 4tr quay đầu ạ (cmt giá + ảnh luôn giúp em nha)", "intent": "search_room", "source": "fb_post"}
+{"text": "địa chỉ đâu ạ", "intent": "room_detail", "source": "fb_comment"}
+{"text": "C cho em xin thông tin với ạ", "intent": "room_detail", "source": "fb_comment"}
+{"text": "Ib xin địa chỉ ạ", "intent": "room_detail", "source": "fb_comment"}
+{"text": "Ib m", "intent": "out_of_scope", "source": "fb_comment"}
+{"text": "Ib b ơi", "intent": "out_of_scope", "source": "fb_comment"}
+{"text": "Còn phòng kh e xin số zl", "intent": "room_detail", "source": "fb_comment"}
+{"text": "e xin địa chỉ", "intent": "room_detail", "source": "fb_comment"}
+{"text": "Cần tìm phòng trọ tài chính từ 3 triệu trở xuống quanh khu vực đại học công nghiệp", "intent": "search_room", "source": "fb_post"}
+{"text": "Cần tìm trọ 2 người gần bệnh viện huyết học", "intent": "search_room", "source": "fb_post"}
+{"text": "Tìm phòng gần ptit ( trừ khu vực triều khúc) tc 4tr. Yc ngõ ô tô đi vào đc", "intent": "search_room", "source": "fb_post"}
+{"text": "Tài chính 1,5-2tr trở về cần tìm phòng đơn cho nam ạ k yc tiện ích gì ạ chỉ cần có cái cửa sổ là đc r ạ em cảm ơn", "intent": "search_room", "source": "fb_post"}
+{"text": "Mình tìm phòng khu vực Xuân Thuỷ - Hồ Tùng Mậu - Cầu Diễn - Phạm Văn Đồng Yc phòng không chung chủ, vskk, full đồ Budget 5tr", "intent": "search_room", "source": "fb_post"}
+{"text": "Tìm trọ quanh Trường Chinh, Ngã tư sở, Bùi Xương Trạch 3tr điện nước giá dân môi giới cmt t block", "intent": "search_room", "source": "fb_post"}
+{"text": "Tìm nhà trọ quanh quận Hoàng Mai, Hai Bà Trưng Budget 2m5, ko yc nội thất, vệ sinh khép kín có ban công ạ", "intent": "search_room", "source": "fb_post"}
+{"text": "em cần tìm phòng trọ <4tr ở 2ng ở quanh khu vực mỹ đình, cầu giấy ạ", "intent": "search_room", "source": "fb_post"}
+{"text": "Em cần trọ gấp tháng 10 vào ở luôn Tài chính dưới 3,2tr Nhận xe điện", "intent": "search_room", "source": "fb_post"}
+{"text": "Mình cần tìm căn giường tầng, budget 5tr", "intent": "search_room", "source": "fb_post"}
+{"text": "mình cần tìm phòng kv cầu giấy tchinh 4tr ạ ycau:sạch sẽ, vskk ạ", "intent": "search_room", "source": "fb_post"}
+{"text": "Em cần tìm trọ tài chính dưới 2tr Duyệt bài giúp em với ạ", "intent": "search_room", "source": "fb_post"}
+{"text": "Địa chỉ ở đâu ạ", "intent": "room_detail", "source": "fb_comment"}
+{"text": "CẦN TÌM PHÒNG TRỌ Mình là nữ, cần tìm phòng đơn ở 1 mình, giá khoảng 1tr7 – 2tr/tháng. Khu vực: Hoàng Mai.", "intent": "search_room", "source": "fb_post"}
+{"text": "Em xin tt phòng 250 kim giang ạ", "intent": "room_detail", "source": "fb_comment"}
+{"text": "Phòng đẹp nhỉ", "intent": "out_of_scope", "source": "fb_comment"}
+{"text": "xin giá dịch vụ ạ", "intent": "room_detail", "source": "fb_comment"}
+{"text": "Còn phòng ko ạ", "intent": "room_detail", "source": "fb_comment"}
+{"text": "Tìm phòng có thể chuyển vào đầu tháng 10 - Tài chính <4tr Mình cần tìm phòng khu vực giữa Khoa học tự nhiên và Bách khoa (Lê Trọng Tấn, Giáp Nhất, quanh khu vực Ngã Tư Sở) Y/c: Phòng thoáng, k bị mùi ẩm mốc, có cửa sổ đón nắng tự nhiên, có bàn bếp, giường, có gác xép thì tuyệt, có chỗ để xe, có máy giặt, vskk", "intent": "search_room", "source": "fb_post"}
+{"text": "Mình cần tìm phòng trọ quanh khu vực Mĩ Đình, Cầu Giấy tài chính 4m quay đầu đầu tháng có thể ở ngay.", "intent": "search_room", "source": "fb_post"}
+{"text": "Em cần tìm trọ ở nhổn ( càng gần ga nhổn càng tốt) vì em đi metro sang dhqg. Ở 1mình tài chính . Giá ổn ạ", "intent": "search_room", "source": "fb_post"}
+{"text": "Cần tìm trọ budget 4 triệu, thuận tiện đi làm ở phố cổ", "intent": "search_room", "source": "fb_post"}
+{"text": "- Mình cần tìm trọ, vào ở 30/9 Khu vực: Loanh quanh Mỹ Đình, Hồ Tùng Mậu, Xuân Thủy, Phạm Văn Đồng (thuận tiện di chuyển sang Phú Diễn). Tài chính: Tối đa 4 triệu/tháng (đã bao gồm toàn bộ tiền phòng + phí dịch vụ). Yêu cầu bắt buộc: 1. Cho đi xe điện. 2. Cho phép nuôi cún 3. Nhà không quá ngóc ngách sâu 4. Có cửa sổ hoặc ban công Anh/chị/em chủ nhà hoặc môi giới có phòng phù hợp tiêu chí trên vui lòng để lại hình ảnh, video và vị trí phòng ở bên dưới bình luận. Mình thấy phòng ổn sẽ chủ động inbox lại ngay nhé! Cảm ơn mọi người! (Ảnh mượn ạ)", "intent": "search_room", "source": "fb_post"}
+{"text": "Em cần tìm một phòng ở gần 128 hồ Tùng mậu ạ", "intent": "search_room", "source": "fb_comment"}
+{"text": "Em cần tìm trọ giá dưới 3tr, yêu cầu k chung chủ, giờ giấc tự do. Nấu ăn, nvs riêng. BẮT BUỘC phải có hợp đồng rõ ràng, giá cả minh bạch ạ.", "intent": "search_room", "source": "fb_post"}
+{"text": "Em cần tìm phòng gần đại học sư phạm hà nội có thể đi bộ tc tầm 3,5 trở xuống ạ", "intent": "search_room", "source": "fb_post"}
+{"text": "Em tìm trọ phú diễn, hồ tùng mậu, đủ tủ lạnh máy giặt, budget 3tr6 trở xuống. Gần ga, bến bus càng tốt", "intent": "search_room", "source": "fb_post"}
+{"text": "Em là nữ cần tìm phòng trọ quanh 5tr ở ghép 2 ở khu vực ba đình : hoàng hoa thám , đội cấn , thuỵ khê,... . Bạn nào có phòng rùi muốn ở ghép thì để lại sđt tui liên hệ chỉ cần sạch sẽ , thân thiện , vui tính và ko ngủ ngáy là dc ạ", "intent": "search_room", "source": "fb_post"}
+{"text": "m cần tìm p 2n1k khoảng 7tr hoặc 2p cùng 1 tầng tài chính khoảng 3tr5/1p yc sạch sẽ, bếp tách biệt với phòng ngủ quanh khu vực Thanh Xuân, Ngã Tư Sở", "intent": "search_room", "source": "fb_post"}
+{"text": "T/c 1tr - 1tr5. Cần tìm phòng trọ đủ sinh tồn kv Hn.", "intent": "search_room", "source": "fb_post"}
+{"text": "E kiém phòng ở khu vực láng, tây sơn, thanh xuân. Ở 1m tài chính 2 củ, chỉ yêu cầu vskk", "intent": "search_room", "source": "fb_post"}
+{"text": "Mình xin giá ạ", "intent": "room_detail", "source": "fb_comment"}
+{"text": "Giá bnh", "intent": "room_detail", "source": "fb_comment"}
+{"text": "Giá phòng ntn ạ", "intent": "room_detail", "source": "fb_comment"}

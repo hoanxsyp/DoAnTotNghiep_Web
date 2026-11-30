@@ -15,13 +15,14 @@ sys.path.insert(0, str(ROOT.parent / "nlu-service"))
 import app as nlu
 
 
-def load_models():
+def load_models(checkpoints=None):
     nlu.torch.set_num_threads(2)
+    checkpoints = checkpoints or {}
     for task, loader in (
         ("intent", AutoModelForSequenceClassification),
         ("ner", AutoModelForTokenClassification),
     ):
-        checkpoint = ROOT / f"out-{task}"
+        checkpoint = Path(checkpoints.get(task) or ROOT / f"out-{task}")
         model = loader.from_pretrained(checkpoint, local_files_only=True).eval()
         if getattr(model.config, nlu.CONFIG_ENCODING, None) != nlu.ENCODING_NAME:
             raise ValueError(f"Unexpected encoding in {checkpoint}")
@@ -103,16 +104,18 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("dataset", type=Path)
     parser.add_argument("output", type=Path)
+    parser.add_argument("--intent-model", default=None, help="Mặc định: out-intent")
+    parser.add_argument("--ner-model", default=None, help="Mặc định: out-ner")
     args = parser.parse_args()
     dataset_bytes = args.dataset.read_bytes()
     rows = [json.loads(line) for line in dataset_bytes.decode("utf-8-sig").splitlines()]
     if not rows or len({row["id"] for row in rows}) != len(rows):
         raise ValueError("Expected a non-empty dataset with unique row IDs")
-    load_models()
+    load_models({"intent": args.intent_model, "ner": args.ner_model})
     result = {
         "dataset": args.dataset.name,
         "dataset_sha256": hashlib.sha256(dataset_bytes).hexdigest(),
-        "models": {"intent": "out-intent", "ner": "out-ner"},
+        "models": {"intent": args.intent_model or "out-intent", "ner": args.ner_model or "out-ner"},
         **evaluate(rows),
     }
     args.output.parent.mkdir(parents=True, exist_ok=True)
