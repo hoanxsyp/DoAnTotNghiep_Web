@@ -86,6 +86,16 @@ public class PaymentController {
         return ResponseEntity.ok(ApiResponse.success(data, "Lấy chi tiết giao dịch thành công"));
     }
 
+    @GetMapping("/payments/by-transaction/{code}")
+    @PreAuthorize("hasAnyRole('LANDLORD','ADMIN')")
+    @Operation(summary = "Tra trạng thái giao dịch theo mã từ trang thanh toán")
+    public ResponseEntity<ApiResponse<PaymentResponse>> detailByTransaction(
+            @PathVariable String code, @AuthenticationPrincipal CustomUserDetails user) {
+        boolean canManage = user.hasRole(com.webtro.constant.RoleCode.ADMIN);
+        PaymentResponse data = paymentService.getPaymentByTransactionCode(code, user.getId(), canManage);
+        return ResponseEntity.ok(ApiResponse.success(data, "Lấy chi tiết giao dịch thành công"));
+    }
+
     @GetMapping("/payments/my")
     @PreAuthorize("hasAnyRole('LANDLORD','ADMIN')")
     @Operation(summary = "Lịch sử thanh toán của tôi")

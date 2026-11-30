@@ -31,6 +31,7 @@ import com.webtro.modules.payment.entity.PromotionSubscription;
 import com.webtro.modules.payment.gateway.PaymentCallbackResult;
 import com.webtro.modules.payment.gateway.PaymentGateway;
 import com.webtro.modules.payment.gateway.PaymentInitResult;
+import com.webtro.modules.payment.gateway.VnpayPaymentGateway;
 import com.webtro.modules.payment.mapper.PaymentMapper;
 import com.webtro.modules.payment.mapper.PromotionSubscriptionMapper;
 import com.webtro.modules.payment.repository.CouponRepository;
@@ -108,6 +109,7 @@ public class PaymentServiceImpl implements PaymentService {
     private final PromotionSubscriptionMapper subscriptionMapper;
     private final PromotionService promotionService;
     private final PaymentGateway paymentGateway;
+    private final VnpayPaymentGateway vnpayPaymentGateway;
     private final ListingPromotionGateway listingGateway;
     private final SystemConfigService systemConfig;
     private final com.webtro.modules.notification.service.NotificationService notificationService;
@@ -136,15 +138,21 @@ public class PaymentServiceImpl implements PaymentService {
                 request.getCouponCode(), request.getReturnUrl(), userId, idempotencyKey, clientIp);
     }
 
-    private PaymentResponse doCreate(Long listingId, Long packageId, PaymentMethod method,
+    private PaymentResponse doCreate(Long listingId, Long packageId, PaymentMethod requestedMethod,
                                      String couponCode, String returnUrl, Long userId,
                                      String idempotencyKey, String clientIp) {
         rateLimitService.checkLimit("payment_create", String.valueOf(userId), 20, Duration.ofHours(1));
 
-        // Chỉ chấp nhận đúng phương thức mà gateway đang triển khai. Hiện hệ thống dùng
-        // SandboxPaymentGateway nên các giá trị VNPAY/MOMO/BANK_TRANSFER không được giả lập
-        // thành giao dịch thành công.
-        if (method == null || !paymentGateway.provider().equalsIgnoreCase(method.name())) {
+        String provider = appProperties.getPayment().getProvider();
+        PaymentMethod method;
+        if (PaymentMethod.VNPAY.name().equalsIgnoreCase(provider)) {
+            method = PaymentMethod.VNPAY;
+        } else if (PaymentMethod.SANDBOX.name().equalsIgnoreCase(provider)) {
+            method = PaymentMethod.SANDBOX;
+        } else {
+            throw new BusinessException(ErrorCode.PAYMENT_METHOD_UNSUPPORTED);
+        }
+        if (requestedMethod != null && requestedMethod != method) {
             throw new BusinessException(ErrorCode.PAYMENT_METHOD_UNSUPPORTED);
         }
 
@@ -164,7 +172,12 @@ public class PaymentServiceImpl implements PaymentService {
             // Đã có giao dịch cho key này -> trả lại (idempotent).
             Payment existing = paymentRepository.findByTransactionCodeAndDeletedAtIsNull(stored)
                     .orElseThrow(() -> new ConflictException(ErrorCode.IDEMPOTENCY_KEY_REUSED));
-            return buildCreatedResponse(existing, null);
+            String paymentUrl = null;
+            if (existing.getPaymentMethod() == PaymentMethod.VNPAY && existing.getStatus() == PaymentStatus.PENDING
+                    && existing.getExpiresAt().isAfter(Instant.now())) {
+                paymentUrl = createVnpayRedirect(existing).getPaymentUrl();
+            }
+            return buildCreatedResponse(existing, paymentUrl);
         }
 
         try {
@@ -219,18 +232,21 @@ public class PaymentServiceImpl implements PaymentService {
             payment = paymentRepository.save(payment);
 
             // 7. Gọi cổng thanh toán để lấy URL chuyển hướng.
-            PaymentInitResult init = paymentGateway.createPayment(
-                    payment.getTransactionCode(), payment.getFinalAmount(),
-                    "Đẩy tin: " + pkg.getName());
-            payment.setGatewayTxnRef(init.getProviderRef());
-            payment = paymentRepository.save(payment);
+            PaymentInitResult init = method == PaymentMethod.VNPAY
+                    ? createVnpayRedirect(payment)
+                    : paymentGateway.createPayment(payment.getTransactionCode(), payment.getFinalAmount(),
+                            "Đẩy tin: " + pkg.getName());
+            if (init.getProviderRef() != null) {
+                payment.setGatewayTxnRef(init.getProviderRef());
+                payment = paymentRepository.save(payment);
+            }
 
             // 8. Ghi transactionCode vào idem key để lần gọi lại trả về cùng đơn.
             redisTemplate.opsForValue().set(redisIdem, payment.getTransactionCode(),
                     expiryMinutes + 5L, TimeUnit.MINUTES);
 
             String paymentUrl = init.getPaymentUrl();
-            if ("SANDBOX".equalsIgnoreCase(paymentGateway.provider()) && paymentUrl != null) {
+            if (method == PaymentMethod.SANDBOX && paymentUrl != null) {
                 paymentUrl += (paymentUrl.contains("?") ? "&" : "?") + "paymentId=" + payment.getId();
             }
             return buildCreatedResponse(payment, paymentUrl);
@@ -241,12 +257,32 @@ public class PaymentServiceImpl implements PaymentService {
         }
     }
 
+    private PaymentInitResult createVnpayRedirect(Payment payment) {
+        try {
+            return vnpayPaymentGateway.createPayment(payment.getTransactionCode(), payment.getFinalAmount(),
+                    payment.getClientIp(), payment.getCreatedAt(), payment.getExpiresAt());
+        } catch (IllegalArgumentException ex) {
+            throw new BusinessException(ErrorCode.VALIDATION_FAILED, ex.getMessage(), ex);
+        }
+    }
+
     // ============================ Xem giao dịch ==========================
 
     @Override
     @Transactional(readOnly = true)
     public PaymentResponse getPayment(Long id, Long currentUserId, boolean canManage) {
-        Payment payment = loadPayment(id);
+        return detailForUser(loadPayment(id), currentUserId, canManage);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public PaymentResponse getPaymentByTransactionCode(String code, Long currentUserId, boolean canManage) {
+        Payment payment = paymentRepository.findByTransactionCodeAndDeletedAtIsNull(code)
+                .orElseThrow(() -> new ResourceNotFoundException(ErrorCode.PAYMENT_NOT_FOUND));
+        return detailForUser(payment, currentUserId, canManage);
+    }
+
+    private PaymentResponse detailForUser(Payment payment, Long currentUserId, boolean canManage) {
         if (!canManage && !payment.getUserId().equals(currentUserId)) {
             throw new ForbiddenException(ErrorCode.PAYMENT_FORBIDDEN);
         }
@@ -282,6 +318,10 @@ public class PaymentServiceImpl implements PaymentService {
         }
         if (payment.getStatus() != PaymentStatus.PENDING) {
             throw new BusinessRuleException(ErrorCode.PAYMENT_NOT_PENDING);
+        }
+        if (payment.getPaymentMethod() == PaymentMethod.VNPAY) {
+            throw new BusinessException(ErrorCode.PAYMENT_METHOD_UNSUPPORTED,
+                    "Vui lòng hủy giao dịch tại trang thanh toán VNPAY");
         }
         payment.setStatus(PaymentStatus.CANCELLED);
         paymentRepository.save(payment);
@@ -330,8 +370,22 @@ public class PaymentServiceImpl implements PaymentService {
     private PaymentCallbackResponse processCallback(PaymentCallbackRequest request) {
         Payment payment = paymentRepository
                 .findByTransactionCodeAndDeletedAtIsNull(request.getTransactionCode())
+                .filter(order -> PaymentMethod.SANDBOX == order.getPaymentMethod())
                 .orElseThrow(() -> new ResourceNotFoundException(ErrorCode.PAYMENT_NOT_FOUND));
+        return applyCallback(payment, request);
+    }
 
+    @Override
+    @Transactional
+    public PaymentCallbackResponse handleVnpayIpn(Map<String, String> params) {
+        PaymentCallbackRequest request = vnpayPaymentGateway.verifyIpn(params);
+        Payment payment = paymentRepository.lockByTransactionCode(request.getTransactionCode())
+                .filter(order -> PaymentMethod.VNPAY == order.getPaymentMethod())
+                .orElseThrow(() -> new ResourceNotFoundException(ErrorCode.PAYMENT_NOT_FOUND));
+        return applyCallback(payment, request);
+    }
+
+    private PaymentCallbackResponse applyCallback(Payment payment, PaymentCallbackRequest request) {
         // Kiểm khớp số tiền trước mọi thứ (chống can thiệp).
         if (payment.getFinalAmount().compareTo(request.getAmount()) != 0) {
             log.warn("Callback lệch số tiền: đơn {} = {}, callback = {}",
@@ -473,6 +527,10 @@ public class PaymentServiceImpl implements PaymentService {
     @Transactional
     public PaymentResponse refundPayment(Long id, RefundPaymentRequest request, Long adminId) {
         Payment payment = loadPayment(id);
+        if (payment.getPaymentMethod() == PaymentMethod.VNPAY) {
+            throw new BusinessException(ErrorCode.PAYMENT_METHOD_UNSUPPORTED,
+                    "WebTro chưa hỗ trợ hoàn tiền qua VNPAY");
+        }
         if (payment.getStatus() != PaymentStatus.SUCCESS) {
             throw new BusinessRuleException(ErrorCode.PAYMENT_REFUND_NOT_ALLOWED);
         }
@@ -523,6 +581,10 @@ public class PaymentServiceImpl implements PaymentService {
     @Transactional
     public PaymentCallbackResponse reconcilePayment(Long id, Long adminId) {
         Payment payment = loadPayment(id);
+        if (payment.getPaymentMethod() == PaymentMethod.VNPAY) {
+            throw new BusinessException(ErrorCode.PAYMENT_METHOD_UNSUPPORTED,
+                    "WebTro chưa hỗ trợ truy vấn giao dịch trực tiếp tại VNPAY");
+        }
         PaymentStatus previous = payment.getStatus();
 
         // Cổng SANDBOX không expose truy vấn trạng thái; đối soát cục bộ theo quy tắc hết hạn đơn.

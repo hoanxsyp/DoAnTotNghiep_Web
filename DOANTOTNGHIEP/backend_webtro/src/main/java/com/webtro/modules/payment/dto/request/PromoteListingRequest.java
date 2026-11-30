@@ -28,8 +28,7 @@ public class PromoteListingRequest {
     @NotNull(message = "Vui lòng chọn gói dịch vụ")
     private Long packageId;
 
-    @Schema(description = "Phương thức thanh toán", example = "SANDBOX")
-    @NotNull(message = "Vui lòng chọn phương thức thanh toán")
+    @Schema(description = "Phương thức thanh toán, mặc định theo cấu hình của WebTro", example = "VNPAY")
     private PaymentMethod paymentMethod;
 
     @Schema(description = "Mã khuyến mãi (tùy chọn)", example = "HELLO2026")

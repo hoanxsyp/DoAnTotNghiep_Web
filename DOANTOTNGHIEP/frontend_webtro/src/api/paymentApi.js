@@ -20,6 +20,7 @@ const paymentApi = {
     unwrap(axiosClient.post(`/listings/${listingId}/promote`, payload, config)),
   getMyPayments: (params) => unwrapPaymentHistory(axiosClient.get('/payments/my', { params })),
   getPayment: (id) => unwrap(axiosClient.get(`/payments/${id}`)),
+  getPaymentByTransaction: (code) => unwrap(axiosClient.get(`/payments/by-transaction/${encodeURIComponent(code)}`)),
   cancelPayment: (id) => unwrap(axiosClient.post(`/payments/${id}/cancel`)),
   getMySubscriptions: (params) =>
     unwrap(axiosClient.get('/promotion-subscriptions/my', { params })),

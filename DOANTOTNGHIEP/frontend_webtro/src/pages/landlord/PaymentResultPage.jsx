@@ -6,6 +6,7 @@ import {
 } from '@mui/material';
 import CheckCircleIcon from '@mui/icons-material/CheckCircle';
 import CancelIcon from '@mui/icons-material/Cancel';
+import HourglassTopIcon from '@mui/icons-material/HourglassTop';
 import paymentApi from '@/api/paymentApi';
 import { formatCurrency, formatDateTime } from '@/utils/format';
 
@@ -14,31 +15,46 @@ import { formatCurrency, formatDateTime } from '@/utils/format';
  * chỉ lựa chọn thành công mới gửi callback SUCCESS và kích hoạt gói.
  */
 const pick = (sp, keys) => { for (const k of keys) { const v = sp.get(k); if (v != null) return v; } return null; };
+const VNPAY_STATUS_CHECKS = 8;
+const VNPAY_STATUS_INTERVAL_MS = 2000;
 
 const PaymentResultPage = () => {
   const [sp] = useSearchParams();
   const paymentId = pick(sp, ['paymentId', 'id']);
-  const txn = pick(sp, ['transactionCode', 'tc', 'txn', 'vnp_TxnRef']);
-  const amountParam = pick(sp, ['amount', 'vnp_Amount']);
+  const vnpayTxn = sp.get('vnp_TxnRef');
+  const isVnpayReturn = sp.has('vnp_TxnRef') || sp.has('vnp_ResponseCode');
+  const txn = isVnpayReturn ? vnpayTxn : pick(sp, ['transactionCode', 'tc', 'txn']);
+  const amountParam = sp.get('amount');
   const signature = pick(sp, ['sig', 'signature']);
-  const statusParam = (pick(sp, ['status', 'resultCode', 'vnp_ResponseCode']) || '').toUpperCase();
+  const statusParam = (pick(sp, ['status', 'resultCode']) || '').toUpperCase();
 
-  const isSandboxReturn = !!txn && !!amountParam && !!signature;
-  const [loading, setLoading] = useState(!!paymentId && !isSandboxReturn);
+  const isSandboxReturn = !isVnpayReturn && !!txn && !!amountParam && !!signature;
+  const [loading, setLoading] = useState(isVnpayReturn || (!!paymentId && !isSandboxReturn));
   const [submitting, setSubmitting] = useState(false);
   const [payment, setPayment] = useState(null);
   const [processingError, setProcessingError] = useState('');
+  const [refreshCount, setRefreshCount] = useState(0);
 
   useEffect(() => {
     let alive = true;
+    let timer;
+    let checks = 0;
 
     const loadPayment = async () => {
       try {
-        if (!paymentId) {
+        if (isVnpayReturn ? !vnpayTxn : !paymentId) {
           throw new Error('Không xác định được giao dịch thanh toán');
         }
-        const detail = await paymentApi.getPayment(paymentId);
-        if (alive) setPayment(detail);
+        const detail = isVnpayReturn
+          ? await paymentApi.getPaymentByTransaction(vnpayTxn)
+          : await paymentApi.getPayment(paymentId);
+        if (alive) {
+          setPayment(detail);
+          checks += 1;
+          if (isVnpayReturn && detail?.status === 'PENDING' && checks < VNPAY_STATUS_CHECKS) {
+            timer = window.setTimeout(loadPayment, VNPAY_STATUS_INTERVAL_MS);
+          }
+        }
       } catch (error) {
         if (alive) {
           const message = error?.response?.data?.message
@@ -51,14 +67,20 @@ const PaymentResultPage = () => {
       }
     };
 
-    if (paymentId && !isSandboxReturn) {
+    if (isVnpayReturn || (paymentId && !isSandboxReturn)) {
+      setLoading(true);
+      setPayment(null);
+      setProcessingError('');
       loadPayment();
     } else {
       setLoading(false);
     }
 
-    return () => { alive = false; };
-  }, [amountParam, isSandboxReturn, paymentId, signature, txn]);
+    return () => {
+      alive = false;
+      window.clearTimeout(timer);
+    };
+  }, [isSandboxReturn, isVnpayReturn, paymentId, refreshCount, vnpayTxn]);
 
   const finishSandbox = async (status) => {
     setSubmitting(true);
@@ -110,11 +132,21 @@ const PaymentResultPage = () => {
 
   const success = useMemo(() => {
     if (payment) return payment.status === 'SUCCESS';
+    if (isVnpayReturn) return false;
     return ['SUCCESS', 'SUCCEEDED', '00', 'OK', 'TRUE', '1'].includes(statusParam);
-  }, [payment, statusParam]);
+  }, [isVnpayReturn, payment, statusParam]);
 
-  const amount = payment?.amount ?? (amountParam ? Number(amountParam) : null);
+  const pending = isVnpayReturn && payment?.status === 'PENDING';
+  const unverified = isVnpayReturn && !payment;
+  const amount = payment?.finalAmount ?? payment?.amount ?? (!isVnpayReturn && amountParam ? Number(amountParam) : null);
   const code = payment?.transactionCode ?? txn;
+  const title = pending ? 'Đang xác nhận thanh toán'
+    : unverified ? 'Chưa xác minh được giao dịch'
+      : success ? 'Thanh toán thành công' : 'Thanh toán chưa hoàn tất';
+  const message = pending ? 'WebTro đang chờ VNPAY xác nhận. Bạn cũng có thể xem trạng thái trong lịch sử thanh toán.'
+    : unverified ? 'Bạn có thể kiểm tra lại trạng thái hoặc mở lịch sử thanh toán.'
+      : success ? 'Gói dịch vụ đã được kích hoạt cho tin đăng của bạn.'
+        : 'Giao dịch không thành công hoặc đã bị hủy. Bạn có thể thử lại.';
 
   if (loading) {
     return (
@@ -160,18 +192,18 @@ const PaymentResultPage = () => {
     <Box sx={{ display: 'flex', justifyContent: 'center', py: 4 }}>
       <Card sx={{ maxWidth: 480, width: '100%' }}>
         <CardContent sx={{ textAlign: 'center', p: 4 }}>
-          {success ? (
+          {pending || unverified ? (
+            <HourglassTopIcon color="warning" sx={{ fontSize: 72 }} />
+          ) : success ? (
             <CheckCircleIcon color="success" sx={{ fontSize: 72 }} />
           ) : (
             <CancelIcon color="error" sx={{ fontSize: 72 }} />
           )}
           <Typography variant="h5" sx={{ fontWeight: 700, mt: 2 }}>
-            {success ? 'Thanh toán thành công' : 'Thanh toán chưa hoàn tất'}
+            {title}
           </Typography>
           <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>
-            {success
-              ? 'Gói dịch vụ đã được kích hoạt cho tin đăng của bạn.'
-              : 'Giao dịch không thành công hoặc đã bị hủy. Bạn có thể thử lại.'}
+            {message}
           </Typography>
 
           {processingError && (
@@ -193,9 +225,15 @@ const PaymentResultPage = () => {
 
           <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.5} sx={{ mt: 4 }} justifyContent="center">
             <Button variant="outlined" component={RouterLink} to="/quan-ly/thanh-toan">Xem lịch sử thanh toán</Button>
-            <Button variant="contained" component={RouterLink} to={success ? '/quan-ly/tin-dang' : '/quan-ly/goi-dich-vu'}>
-              {success ? 'Về danh sách tin' : 'Thử lại'}
-            </Button>
+            {pending || unverified ? (
+              <Button variant="contained" onClick={() => setRefreshCount((count) => count + 1)}>
+                Kiểm tra lại trạng thái
+              </Button>
+            ) : (
+              <Button variant="contained" component={RouterLink} to={success ? '/quan-ly/tin-dang' : '/quan-ly/goi-dich-vu'}>
+                {success ? 'Về danh sách tin' : 'Thử lại'}
+              </Button>
+            )}
           </Stack>
         </CardContent>
       </Card>
