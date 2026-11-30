@@ -91,6 +91,10 @@ Luồng theo §2.1: `NLU → Normalizer → Context (Redis) → Slot Checker →
 
 ## 3. Chạy nhanh bằng Docker (khuyến nghị)
 
+> **Bước bắt buộc trước tiên:** model PhoBERT (~1GB) không nằm trong git. Hãy tải về bằng
+> `pip install -U huggingface_hub && python scripts/hf_models.py download` (chạy trong thư mục chatbot/).
+> Chi tiết xem [MODELS_GUIDE.md](MODELS_GUIDE.md).
+
 ```bash
 # Compose đã gom về DOANTOTNGHIEP/docker-compose.yml (không còn compose riêng ở
 # thư mục chatbot). Chạy từ DOANTOTNGHIEP/:
@@ -99,8 +103,8 @@ docker compose up --build chatbot-api chatbot-nlu mysql redis
 ```
 
 Compose root dựng `mysql`, `redis`, `chatbot-api` (build bằng Maven trong container)
-và `chatbot-nlu` (ViSoBERT — chỉ phục vụ được nếu đã train model vào `ml/out-*`;
-chưa train thì `/health` trả `degraded` và request trả 503, xem `nlu-service/README.md`).
+và `chatbot-nlu` (PhoBERT — mount model từ `ml/cmp-runs/{intent,ner}-focused-v1/model`;
+thiếu thư mục này thì compose báo lỗi, xem [MODELS_GUIDE.md](MODELS_GUIDE.md)).
 `chatbot-api` map ra http://localhost:8081, `chatbot-nlu` ra http://localhost:8003.
 
 ### Nguồn dữ liệu phòng (`LISTING_SOURCE`)
