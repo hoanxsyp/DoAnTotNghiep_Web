@@ -160,6 +160,7 @@ services:
       RENTAL_API_BASE_URL:        ${RENTAL_API_BASE_URL:-http://rental-api:8000}
       RENTAL_API_CONNECT_TIMEOUT: ${RENTAL_API_CONNECT_TIMEOUT:-PT2S}
       RENTAL_API_REQUEST_TIMEOUT: ${RENTAL_API_REQUEST_TIMEOUT:-PT3S}
+      AI_TRAINING_EXPORT_TOKEN:   ${AI_TRAINING_EXPORT_TOKEN:?Thieu AI_TRAINING_EXPORT_TOKEN trong .env}
       # --- AI chatbot (Spring backend -> chatbot-api: PhoBERT + tin that + Gemini) ---
       # false = quay ve chatbot theo luat cu hoan toan. Khong khai depends_on: chatbot-api
       # goi nguoc API tim kiem cua backend (tranh phu thuoc vong); AI chua len -> bao loi.
@@ -215,6 +216,7 @@ services:
       TF_CPP_MIN_LOG_LEVEL: "2"
       # sklearn = model.joblib, LightGBM tốt nhất từ train_compare.py.
       RENTAL_BACKEND: ${RENTAL_BACKEND:-sklearn}
+      RENTAL_RELOAD_TOKEN: ${AI_TRAINING_EXPORT_TOKEN:?Thieu AI_TRAINING_EXPORT_TOKEN trong .env}
       TZ: UTC
     ports:
       - "${RENTAL_API_EXPOSED_PORT:-8002}:8000"
@@ -224,6 +226,20 @@ services:
       timeout: 10s
       retries: 3
       start_period: 120s
+    volumes:
+      # Scheduler trains on the host; FastAPI reads the promoted artifacts here.
+      - type: bind
+        source: ./AI_Module/AI_Rental_Price_Predictor/ai_rental/models/hanoi_all
+        target: /app/models/hanoi_all
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ./AI_Module/AI_Rental_Price_Predictor/ai_rental/data/processed
+        target: /app/data/processed
+        read_only: true
+        bind:
+          create_host_path: false
     networks:
       - webtro-net
 

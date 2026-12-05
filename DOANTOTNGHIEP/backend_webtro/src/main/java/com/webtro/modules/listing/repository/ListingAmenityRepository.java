@@ -7,6 +7,7 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
+import java.util.Collection;
 
 /**
  * Repository cho {@link ListingAmenity}. Điều kiện {@code deleted_at IS NULL} viết tường minh.
@@ -27,4 +28,9 @@ public interface ListingAmenityRepository extends JpaRepository<ListingAmenity, 
     @Query("SELECT la.amenityId FROM ListingAmenity la WHERE la.listing.id = :listingId "
             + "AND la.deletedAt IS NULL")
     List<Long> findAmenityIdsByListingIdAlive(@Param("listingId") Long listingId);
+
+    /** Chiếu gọn liên kết tiện ích cho một trang export, tránh N+1 query. */
+    @Query("SELECT la.listing.id AS listingId, la.amenityId AS amenityId "
+            + "FROM ListingAmenity la WHERE la.listing.id IN :listingIds AND la.deletedAt IS NULL")
+    List<TrainingAmenityLink> findTrainingLinks(@Param("listingIds") Collection<Long> listingIds);
 }

@@ -45,7 +45,7 @@ Register-ScheduledTask `
     -Action $Action `
     -Trigger $Trigger `
     -Settings $Settings `
-    -Description "Crawl rental listings and retrain the AI rental price model every 7 days." `
+    -Description "Export Webtro listings, crawl external sources, quality-gate and reload the rental model every 7 days." `
     -Force | Out-Null
 
 Write-Host "Registered task '$TaskName'."

@@ -8,13 +8,16 @@ API dự đoán giá thuê phòng trọ Hà Nội (FastAPI). Model tổng có di
 Chạy (từ thư mục ai_rental):  uvicorn serve_api:app --app-dir serving --host 0.0.0.0 --port 8000
 Docs: http://127.0.0.1:8000/docs
 """
+import hmac
+import os
+import threading
 from functools import lru_cache
 from pathlib import Path
 from typing import List, Optional
 
 import numpy as np
 import pandas as pd
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, Header, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field, model_validator
 
@@ -25,6 +28,7 @@ app.add_middleware(CORSMiddleware, allow_origins=["*"],
                    allow_methods=["*"], allow_headers=["*"])
 
 DATA = Path(__file__).resolve().parents[1] / "data" / "processed" / "hanoi_all_clean.csv"
+RELOAD_LOCK = threading.Lock()
 
 
 class PredictRequest(BaseModel):
@@ -100,6 +104,23 @@ def health():
 @app.get("/meta")
 def meta():
     return _meta_payload()
+
+
+@app.post("/reload")
+def reload_serving_model(x_ai_reload_token: str = Header(default="")):
+    """Reload a quality-gated model without rebuilding the API container."""
+    expected = os.getenv("RENTAL_RELOAD_TOKEN", "").strip()
+    if not expected or not hmac.compare_digest(x_ai_reload_token, expected):
+        raise HTTPException(status_code=403, detail="invalid reload token")
+    with RELOAD_LOCK:
+        try:
+            _, _, _, model_meta, _ = core.reload_model()
+            _meta_payload.cache_clear()
+            _valid_locations.cache_clear()
+        except Exception as exc:
+            raise HTTPException(status_code=500, detail="model reload failed") from exc
+    return {"status": "reloaded", "model": model_meta["model_type"],
+            "n_samples": model_meta["n_samples"]}
 
 
 @app.post("/predict", response_model=PredictResponse)

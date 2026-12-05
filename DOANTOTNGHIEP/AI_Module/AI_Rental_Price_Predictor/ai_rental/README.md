@@ -73,6 +73,64 @@ uvicorn serve_api:app --app-dir serving --host 0.0.0.0 --port 8000
 
 `market_*` được sinh ở bước preprocess từ các tin mới crawl theo `district/ward/room_type`, ưu tiên tin mới bằng half-life 90 ngày và lưu vào `data/processed/market_stats.json` để API dùng khi dự đoán. `population_density_km2` lấy từ `data/reference/hanoi_population_density_2024.csv`.
 
+## Train lại tự động mỗi 7 ngày bằng Windows Task Scheduler
+
+Nếu task `AI Rental Weekly Retrain` đã bị xóa, mở PowerShell và đăng ký lại:
+
+```powershell
+cd "D:\CNTT\DoAnTotNghiep_Web\DOANTOTNGHIEP\AI_Module\AI_Rental_Price_Predictor\ai_rental"
+
+powershell -ExecutionPolicy Bypass -File automation\install_weekly_retrain_task.ps1 `
+  -PythonExe "C:\Users\nguye\AppData\Local\Programs\Python\Python312\python.exe"
+```
+
+Task mặc định chạy lúc **02:00 Chủ nhật hằng tuần**. Task có `StartWhenAvailable`, vì vậy nếu máy tắt đúng giờ thì Windows sẽ chạy bù khi máy hoạt động trở lại.
+
+Kiểm tra task đã được đăng ký:
+
+```powershell
+Get-ScheduledTask -TaskName "AI Rental Weekly Retrain"
+```
+
+Chạy thử ngay mà không cần chờ đến lịch:
+
+```powershell
+Start-ScheduledTask -TaskName "AI Rental Weekly Retrain"
+```
+
+Xem trạng thái và kết quả lần chạy gần nhất:
+
+```powershell
+Get-ScheduledTaskInfo -TaskName "AI Rental Weekly Retrain"
+```
+
+Log chi tiết được lưu tại:
+
+```text
+D:\CNTT\DoAnTotNghiep_Web\DOANTOTNGHIEP\AI_Module\AI_Rental_Price_Predictor\ai_rental\logs
+```
+
+Trước thời điểm task chạy, cần bảo đảm:
+
+- Docker Desktop đang hoạt động.
+- Các service `backend` và `rental-api` đang chạy.
+- Máy có kết nối Internet để crawl dữ liệu mới.
+- File `.env` ở root dự án vẫn có `AI_TRAINING_EXPORT_TOKEN`.
+
+Khởi động các service cần thiết:
+
+```powershell
+cd "D:\CNTT\DoAnTotNghiep_Web\DOANTOTNGHIEP"
+docker compose up -d backend rental-api
+```
+
+Nếu chỉ muốn chạy pipeline trực tiếp, không thông qua Task Scheduler:
+
+```powershell
+cd "D:\CNTT\DoAnTotNghiep_Web\DOANTOTNGHIEP\AI_Module\AI_Rental_Price_Predictor\ai_rental"
+python automation\retrain_weekly.py
+```
+
 ## Docker — chạy CẢ 2 module + giao diện bằng 1 lệnh
 File `docker-compose.yml` ở **thư mục gốc** (`Module_DoAnTotNghiep/`):
 ```bash

@@ -139,6 +139,12 @@ def load_model():
     return model, meta, context["wards"]
 
 
+def reload_model():
+    """Drop all cached artifacts and eagerly load the promoted model."""
+    _backend.cache_clear()
+    return _backend()
+
+
 def distance_to_center(district, ward, lat, lng, wards):
     if lat is not None and lng is not None:
         return N.haversine_km(lat, lng)

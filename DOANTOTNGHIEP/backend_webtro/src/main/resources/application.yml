@@ -305,6 +305,9 @@ app:
 
   # ------------------------------ AI services --------------------------
   ai:
+    training-export:
+      # Token máy-máy; để trống thì endpoint export luôn từ chối truy cập.
+      token: ${AI_TRAINING_EXPORT_TOKEN:}
     rental-price:
       # Local chạy backend bằng JVM: http://localhost:8002
       # Docker Compose override sang http://rental-api:8000

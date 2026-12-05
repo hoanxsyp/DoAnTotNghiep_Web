@@ -182,6 +182,40 @@ public interface ListingRepository
 
     Page<Listing> findByStatusAndDeletedAtIsNull(ListingStatus status, Pageable pageable);
 
+    /**
+     * Snapshot tin thật đang công khai để huấn luyện AI. Dữ liệu demo dùng domain nội bộ bị loại
+     * ngay tại DB để tổng số trang và nội dung luôn nhất quán.
+     */
+    @Query(value = """
+            SELECT l.*
+            FROM listings l
+            JOIN users u ON u.id = l.owner_id
+            WHERE l.status = 'ACTIVE'
+              AND l.deleted_at IS NULL
+              AND l.published_at IS NOT NULL
+              AND (l.expired_at IS NULL OR l.expired_at > UTC_TIMESTAMP())
+              AND l.price > 0
+              AND l.area > 0
+              AND u.deleted_at IS NULL
+              AND LOWER(u.email) NOT LIKE '%@webtro.local'
+            ORDER BY l.id ASC
+            """,
+            countQuery = """
+            SELECT COUNT(*)
+            FROM listings l
+            JOIN users u ON u.id = l.owner_id
+            WHERE l.status = 'ACTIVE'
+              AND l.deleted_at IS NULL
+              AND l.published_at IS NOT NULL
+              AND (l.expired_at IS NULL OR l.expired_at > UTC_TIMESTAMP())
+              AND l.price > 0
+              AND l.area > 0
+              AND u.deleted_at IS NULL
+              AND LOWER(u.email) NOT LIKE '%@webtro.local'
+            """,
+            nativeQuery = true)
+    Page<Listing> findTrainingExportCandidates(Pageable pageable);
+
     // ==================================================================
     //  Phòng (rental_units) — docs/DANH_GIA_THEO_PHONG_DOI_CHIEU.md mục 3, 10
     // ==================================================================
