@@ -9,6 +9,7 @@ import com.webtro.modules.ai.dto.request.RecommendationRequest;
 import com.webtro.modules.ai.dto.response.RecommendationResponse;
 import com.webtro.modules.ai.engine.AiModuleSupport;
 import com.webtro.modules.ai.engine.RecommendationEngine;
+import com.webtro.modules.ai.engine.WebtroRecommendationClient;
 import com.webtro.modules.ai.engine.RecommendationEngine.ScoredListing;
 import com.webtro.modules.ai.engine.RecommendationEngine.UserPreferenceProfile;
 import com.webtro.modules.ai.engine.RecommendationEngine.WeightedListing;
@@ -37,6 +38,7 @@ import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
 
@@ -58,6 +60,7 @@ public class RecommendationServiceImpl implements RecommendationService {
     private static final int SEED_WEIGHT = 5;
 
     private final RecommendationEngine engine;
+    private final WebtroRecommendationClient recommendationClient;
     private final RecommendationLogRepository recommendationLogRepository;
     private final InteractionSignalGateway signalGateway;
     private final ListingDataGateway listingGateway;
@@ -106,6 +109,15 @@ public class RecommendationServiceImpl implements RecommendationService {
         if (request.getListingId() != null) {
             exclude.add(request.getListingId()); // không gợi ý lại chính tin gốc
         }
+        if (userId != null) {
+            exclude.addAll(signalGateway.recentlyViewedListingIds(userId, since));
+            if (source == RecommendationSource.HOMEPAGE && request.getListingId() == null) {
+                RecommendationResponse external = recommendFromPython(request, userId, sessionId, since, size, exclude);
+                if (external != null) {
+                    return external;
+                }
+            }
+        }
 
         // ----- Dựng hành vi + hồ sơ -----
         List<WeightedListing> behavior = new ArrayList<>();
@@ -124,8 +136,6 @@ public class RecommendationServiceImpl implements RecommendationService {
             }
             searches = signalGateway.recentSearchSignals(userId, SEARCH_SIGNAL_LIMIT);
             pref = userGateway.preference(userId).orElse(null);
-            // Loại tin đã xem gần đây (chống lặp §9.2).
-            exclude.addAll(signalGateway.recentlyViewedListingIds(userId, since));
         }
 
         // Tin gốc (SIMILAR_LISTING/AFTER_FAVORITE) làm hạt giống hồ sơ.
@@ -184,6 +194,7 @@ public class RecommendationServiceImpl implements RecommendationService {
 
         return RecommendationResponse.builder()
                 .source(source.name())
+                .engine("JAVA")
                 .personalized(true)
                 .coldStart(false)
                 .recommendationLogId(logId)
@@ -193,6 +204,51 @@ public class RecommendationServiceImpl implements RecommendationService {
                 .generatedAt(Instant.now())
                 .cacheHit(false)
                 .build();
+    }
+
+    private RecommendationResponse recommendFromPython(RecommendationRequest request, Long userId,
+                                                        String sessionId, Instant since, int size, Set<Long> exclude) {
+        var ranked = recommendationClient.recommend(userId, since, Math.min(50, size * CANDIDATE_FETCH_MULTIPLIER));
+        if (ranked.isEmpty()) {
+            return null;
+        }
+        var candidateIds = ranked.stream().map(WebtroRecommendationClient.RankedListing::listingId)
+                .filter(Objects::nonNull).filter(id -> !exclude.contains(id)).distinct().toList();
+        Map<Long, ListingAttr> listings = listingGateway.getPublicAttributes(candidateIds, Instant.now());
+        String batchId = UUID.randomUUID().toString();
+        List<RecommendationLog> logs = new ArrayList<>();
+        List<RecommendationResponse.RecommendationItem> items = new ArrayList<>();
+        Set<Long> emitted = new HashSet<>();
+        for (var result : ranked) {
+            ListingAttr listing = result.listingId() == null ? null : listings.get(result.listingId());
+            if (listing == null || !listing.publiclyVisible() || userId.equals(listing.ownerId())
+                    || !matchesLocation(request, listing) || !emitted.add(listing.id())) {
+                continue;
+            }
+            BigDecimal score = Objects.requireNonNullElse(result.score(), BigDecimal.ZERO)
+                    .max(BigDecimal.ZERO).min(BigDecimal.ONE);
+            items.add(mapper.toItem(listing, score, List.of("Dựa trên tin bạn đã xem hoặc lưu")));
+            logs.add(RecommendationLog.builder()
+                    .userId(userId).sessionId(sessionId).listingId(listing.id())
+                    .source(request.getSource()).batchId(batchId).score(score)
+                    .rankPosition(items.size()).context("{\"engine\":\"PYTHON\"}").build());
+            if (items.size() == size) {
+                break;
+            }
+        }
+        if (items.size() < size) {
+            return null;
+        }
+        return RecommendationResponse.builder()
+                .source(request.getSource().name()).engine("PYTHON")
+                .personalized(true).coldStart(false).batchId(batchId)
+                .recommendationLogId(persistLogs(logs)).items(items)
+                .generatedAt(Instant.now()).cacheHit(false).build();
+    }
+
+    private static boolean matchesLocation(RecommendationRequest request, ListingAttr listing) {
+        return (request.getProvinceId() == null || request.getProvinceId().equals(listing.provinceId()))
+                && (request.getDistrictId() == null || request.getDistrictId().equals(listing.districtId()));
     }
 
     // ------------------------------------------------------------------
@@ -226,7 +282,7 @@ public class RecommendationServiceImpl implements RecommendationService {
             BigDecimal score = BigDecimal.valueOf(Math.max(0.40, 0.60 - (rank - 1) * 0.01))
                     .setScale(4, java.math.RoundingMode.HALF_UP);
             List<String> reasons = List.of("Tin mới đăng", "Phổ biến trong khu vực");
-            items.add(mapper.toColdItem(a, score, reasons));
+            items.add(mapper.toItem(a, score, reasons));
             logs.add(mapper.toColdLog(userId, sessionId, source, batchId, a.id(), score, rank));
             rank++;
         }
@@ -234,6 +290,7 @@ public class RecommendationServiceImpl implements RecommendationService {
 
         return RecommendationResponse.builder()
                 .source(source.name())
+                .engine("JAVA")
                 .personalized(false)
                 .coldStart(true)
                 .coldStartStrategy(List.of("NEWEST", "POPULAR_IN_AREA", "CURRENT_FILTER", "POPULAR_CATEGORY"))

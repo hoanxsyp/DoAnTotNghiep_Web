@@ -161,6 +161,7 @@ services:
       RENTAL_API_CONNECT_TIMEOUT: ${RENTAL_API_CONNECT_TIMEOUT:-PT2S}
       RENTAL_API_REQUEST_TIMEOUT: ${RENTAL_API_REQUEST_TIMEOUT:-PT3S}
       AI_TRAINING_EXPORT_TOKEN:   ${AI_TRAINING_EXPORT_TOKEN:?Thieu AI_TRAINING_EXPORT_TOKEN trong .env}
+      RECOMMENDATION_API_BASE_URL: http://recommendation-api:8000
       # --- AI chatbot (Spring backend -> chatbot-api: PhoBERT + tin that + Gemini) ---
       # false = quay ve chatbot theo luat cu hoan toan. Khong khai depends_on: chatbot-api
       # goi nguoc API tim kiem cua backend (tranh phu thuoc vong); AI chua len -> bao loi.
@@ -199,7 +200,13 @@ services:
     ports:
       - "${RECOMMENDATION_API_EXPOSED_PORT:-8001}:8000"
     environment:
+      WEBTRO_API_BASE_URL: http://backend:8080
+      WEBTRO_FAISS_INDEX_PATH: /app/webtro-index/rooms.index.npz
+      WEBTRO_FAISS_REFRESH_SECONDS: ${WEBTRO_FAISS_REFRESH_SECONDS:-60}
+      AI_TRAINING_EXPORT_TOKEN: ${AI_TRAINING_EXPORT_TOKEN:?Thieu AI_TRAINING_EXPORT_TOKEN trong .env}
       TZ: UTC
+    volumes:
+      - recommendation_index:/app/webtro-index
     networks:
       - webtro-net
 
@@ -412,6 +419,7 @@ networks:
     driver: bridge
 
 volumes:
+  recommendation_index:
   mysql_data:
     driver: local
   redis_data:

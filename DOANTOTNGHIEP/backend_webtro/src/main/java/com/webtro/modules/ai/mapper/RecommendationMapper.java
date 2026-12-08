@@ -62,8 +62,8 @@ public class RecommendationMapper {
                 .build();
     }
 
-    /** Thẻ tin đơn giản cho cold-start (không có breakdown chi tiết). */
-    public RecommendationResponse.RecommendationItem toColdItem(ListingAttr a, BigDecimal score,
+    /** Thẻ tin gợi ý có điểm tổng và lý do. */
+    public RecommendationResponse.RecommendationItem toItem(ListingAttr a, BigDecimal score,
                                                                 java.util.List<String> reasons) {
         return RecommendationResponse.RecommendationItem.builder()
                 .id(a.id())

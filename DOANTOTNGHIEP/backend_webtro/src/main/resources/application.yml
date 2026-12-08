@@ -308,6 +308,8 @@ app:
     training-export:
       # Token máy-máy; để trống thì endpoint export luôn từ chối truy cập.
       token: ${AI_TRAINING_EXPORT_TOKEN:}
+    recommendation-api:
+      base-url: ${RECOMMENDATION_API_BASE_URL:}
     rental-price:
       # Local chạy backend bằng JVM: http://localhost:8002
       # Docker Compose override sang http://rental-api:8000

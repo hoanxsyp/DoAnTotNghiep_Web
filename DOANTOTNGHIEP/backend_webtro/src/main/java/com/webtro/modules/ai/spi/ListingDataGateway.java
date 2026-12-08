@@ -108,6 +108,8 @@ public interface ListingDataGateway {
     /** Nạp hàng loạt thuộc tính tin (tránh N+1 khi dựng hồ sơ hành vi). */
     Map<Long, ListingAttr> getAttributes(Collection<Long> listingIds);
 
+    Map<Long, ListingAttr> getPublicAttributes(Collection<Long> listingIds, Instant now);
+
     /**
      * Lấy ứng viên gợi ý là tin công khai khớp tiêu chí, loại các id/owner bị loại, giới hạn số
      * lượng. Sắp theo {@code publishedAt desc} nếu {@code newestFirst}.

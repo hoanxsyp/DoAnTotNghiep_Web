@@ -20,6 +20,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 
@@ -55,9 +56,13 @@ class FavoriteServiceImplTest {
 
     private FavoriteServiceImpl service;
 
+    @Mock
+    private ApplicationEventPublisher eventPublisher;
+
     @BeforeEach
     void setUp() {
-        service = new FavoriteServiceImpl(favoriteRepository, listingGateway, new FavoriteMapper(), userGateway);
+        service = new FavoriteServiceImpl(favoriteRepository, listingGateway, new FavoriteMapper(), userGateway,
+                eventPublisher);
         when(favoriteRepository.save(any(Favorite.class))).thenAnswer(inv -> {
             Favorite f = inv.getArgument(0);
             f.setId(1L);

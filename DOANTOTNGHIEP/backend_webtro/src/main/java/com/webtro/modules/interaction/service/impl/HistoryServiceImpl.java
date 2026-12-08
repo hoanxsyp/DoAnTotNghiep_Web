@@ -3,6 +3,7 @@ package com.webtro.modules.interaction.service.impl;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.webtro.common.PageResponse;
+import com.webtro.common.event.ListingInteractionRecordedEvent;
 import com.webtro.constant.ConfigKey;
 import com.webtro.constant.ErrorCode;
 import com.webtro.exception.ForbiddenException;
@@ -20,6 +21,7 @@ import com.webtro.modules.interaction.service.HistoryService;
 import com.webtro.modules.interaction.spi.ListingGateway;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -55,6 +57,7 @@ public class HistoryServiceImpl implements HistoryService {
     private final HistoryMapper historyMapper;
     private final SystemConfigService systemConfig;
     private final ObjectMapper objectMapper;
+    private final ApplicationEventPublisher eventPublisher;
 
     @Override
     @Transactional
@@ -85,6 +88,9 @@ public class HistoryServiceImpl implements HistoryService {
                 .isCounted(counted)
                 .build();
         viewHistoryRepository.save(view);
+        if (counted && userId != null) {
+            eventPublisher.publishEvent(new ListingInteractionRecordedEvent(userId, listingId, "view"));
+        }
         return counted;
     }
 

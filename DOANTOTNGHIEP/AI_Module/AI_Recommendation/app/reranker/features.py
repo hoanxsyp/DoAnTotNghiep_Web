@@ -242,7 +242,7 @@ def compute_features(
     # ── 8. Geo distance (1 feat) ──────────────────────────────────────────────
     dist_km = 0.0
     ref_district = user_district or user_stats["preferred_district"]
-    if ref_district and "lat" in room and "lng" in room:
+    if ref_district and room.get("lat") is not None and room.get("lng") is not None:
         ref_coords = _district_coords(ref_district)
         if ref_coords:
             dist_km = _haversine_km(ref_coords[0], ref_coords[1], room["lat"], room["lng"])

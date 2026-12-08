@@ -22,6 +22,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.time.Instant;
 import java.math.RoundingMode;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -68,7 +69,25 @@ public class ListingDataGatewayAdapter implements ListingDataGateway {
             return Map.of();
         }
         Set<Long> ids = new java.util.HashSet<>(listingIds);
-        List<Listing> listings = listingRepository.findAll(aliveByIds(ids));
+        return attributesOf(listingRepository.findAll(aliveByIds(ids)));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Map<Long, ListingAttr> getPublicAttributes(Collection<Long> listingIds, Instant now) {
+        if (listingIds.isEmpty()) {
+            return Map.of();
+        }
+        var statuses = visibilityService.publicStatuses();
+        Specification<Listing> publicListings = (root, query, cb) -> cb.and(
+                root.get("status").in(statuses),
+                cb.isNotNull(root.get("publishedAt")),
+                cb.or(cb.isNull(root.get("expiredAt")), cb.greaterThan(root.get("expiredAt"), now)));
+        return attributesOf(listingRepository.findAll(aliveByIds(new java.util.HashSet<>(listingIds))
+                .and(publicListings)));
+    }
+
+    private Map<Long, ListingAttr> attributesOf(List<Listing> listings) {
         Map<Long, Category> categories = categoriesOf(listings);
         Map<Long, ListingAttr> result = new LinkedHashMap<>();
         for (Listing l : listings) {
