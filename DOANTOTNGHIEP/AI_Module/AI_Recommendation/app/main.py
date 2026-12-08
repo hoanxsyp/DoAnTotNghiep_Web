@@ -1,6 +1,8 @@
+import asyncio
+import os
 import sys
 import time
-from contextlib import asynccontextmanager
+from contextlib import asynccontextmanager, suppress
 from pathlib import Path
 
 from fastapi import FastAPI
@@ -11,7 +13,9 @@ from fastapi.staticfiles import StaticFiles
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
 from app.api.routes import router
+from app.api.webtro_interactions import router as webtro_interaction_router
 from app.recommender.faiss.indexer import get_index
+from app.recommender.faiss.webtro_index import refresh_webtro_index_periodically
 from app.reranker.lightgbm.trainer import get_model
 
 
@@ -28,7 +32,17 @@ async def lifespan(app: FastAPI):
     get_model()
     print(f"[startup] LightGBM ready ({time.perf_counter()-t0:.3f}s)")
 
-    yield
+    refresh_interval = int(os.getenv("WEBTRO_FAISS_REFRESH_SECONDS", "60"))
+    refresh_task = None
+    if refresh_interval > 0 and os.getenv("AI_TRAINING_EXPORT_TOKEN", "").strip():
+        refresh_task = asyncio.create_task(refresh_webtro_index_periodically(refresh_interval))
+    try:
+        yield
+    finally:
+        if refresh_task is not None:
+            refresh_task.cancel()
+            with suppress(asyncio.CancelledError):
+                await refresh_task
 
     # ── Shutdown ───────────────────────────────────────────────────────────────
     print("[shutdown] Bye!")
@@ -49,6 +63,7 @@ app.add_middleware(
 )
 
 app.include_router(router, prefix="/api/v1")
+app.include_router(webtro_interaction_router, prefix="/api/v1")
 
 STATIC_DIR = Path(__file__).parent / "static"
 app.mount("/demo", StaticFiles(directory=STATIC_DIR, html=True), name="demo")

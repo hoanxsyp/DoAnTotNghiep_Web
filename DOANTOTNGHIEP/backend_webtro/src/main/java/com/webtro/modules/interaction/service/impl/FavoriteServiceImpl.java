@@ -1,6 +1,7 @@
 package com.webtro.modules.interaction.service.impl;
 
 import com.webtro.common.PageResponse;
+import com.webtro.common.event.ListingInteractionRecordedEvent;
 import com.webtro.constant.ErrorCode;
 import com.webtro.exception.BusinessRuleException;
 import com.webtro.exception.ConflictException;
@@ -17,6 +18,7 @@ import com.webtro.modules.interaction.spi.UserGateway;
 import com.webtro.util.HtmlSanitizer;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -44,6 +46,7 @@ public class FavoriteServiceImpl implements FavoriteService {
     private final ListingGateway listingGateway;
     private final FavoriteMapper favoriteMapper;
     private final UserGateway userGateway;
+    private final ApplicationEventPublisher eventPublisher;
 
     @Override
     @Transactional
@@ -66,6 +69,7 @@ public class FavoriteServiceImpl implements FavoriteService {
         favorite = favoriteRepository.save(favorite);
 
         int count = syncFavoriteCount(listingId);
+        eventPublisher.publishEvent(new ListingInteractionRecordedEvent(userId, listingId, "favorite"));
         return favoriteMapper.toToggleResponse(favorite, count);
     }
 
@@ -77,6 +81,7 @@ public class FavoriteServiceImpl implements FavoriteService {
                 .orElseThrow(() -> new ResourceNotFoundException(ErrorCode.FAVORITE_NOT_FOUND));
         favoriteRepository.delete(favorite);
         syncFavoriteCount(listingId);
+        eventPublisher.publishEvent(new ListingInteractionRecordedEvent(userId, listingId, "unfavorite"));
     }
 
     @Override

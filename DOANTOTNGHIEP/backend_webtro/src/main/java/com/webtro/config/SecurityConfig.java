@@ -72,6 +72,7 @@ public class SecurityConfig {
             "/api/auth/resend-verification",
             "/api/ai/chatbot/**",
             "/api/internal/ai/training-listings",
+            "/api/internal/ai/recommendation-listings",
             "/api/payments/callback",
             "/actuator/health/**",
             "/actuator/info",

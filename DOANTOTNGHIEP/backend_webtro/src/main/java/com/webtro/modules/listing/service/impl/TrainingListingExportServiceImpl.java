@@ -3,11 +3,13 @@ package com.webtro.modules.listing.service.impl;
 import com.webtro.common.PageResponse;
 import com.webtro.modules.catalog.entity.Amenity;
 import com.webtro.modules.catalog.entity.Category;
+import com.webtro.modules.catalog.entity.District;
 import com.webtro.modules.catalog.entity.Ward;
 import com.webtro.modules.catalog.repository.AmenityRepository;
 import com.webtro.modules.catalog.repository.CategoryRepository;
 import com.webtro.modules.catalog.repository.WardRepository;
 import com.webtro.modules.listing.dto.response.TrainingListingResponse;
+import com.webtro.modules.listing.dto.response.RecommendationListingResponse;
 import com.webtro.modules.listing.entity.Listing;
 import com.webtro.modules.listing.repository.ListingAmenityRepository;
 import com.webtro.modules.listing.repository.ListingRepository;
@@ -26,6 +28,7 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
+import java.util.function.BiFunction;
 import java.util.stream.Collectors;
 
 @Service
@@ -41,7 +44,30 @@ public class TrainingListingExportServiceImpl implements TrainingListingExportSe
     @Override
     @Transactional(readOnly = true)
     public PageResponse<TrainingListingResponse> exportActiveListings(Pageable pageable) {
-        Page<Listing> listings = listingRepository.findTrainingExportCandidates(pageable);
+        return mapListings(listingRepository.findTrainingExportCandidates(pageable), this::toResponse);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public PageResponse<RecommendationListingResponse> exportRecommendationListings(Pageable pageable) {
+        return mapListings(listingRepository.findRecommendationExportCandidates(pageable), (listing, metadata) -> {
+            Ward ward = metadata.wards().get(listing.getWardId());
+            District district = ward == null ? null : ward.getDistrict();
+            Category category = metadata.categories().get(listing.getCategoryId());
+            return new RecommendationListingResponse(
+                    listing.getId(), listing.getTitle(), listing.getPrice(), listing.getArea(),
+                    district == null || district.getProvince() == null ? null : district.getProvince().getShortName(),
+                    district == null ? null : district.getName(), categoryCode(category),
+                    metadata.amenityNames().getOrDefault(listing.getId(), List.of()),
+                    listing.getParkingAvailable(), listing.getLatitude(), listing.getLongitude());
+        });
+    }
+
+    private record ListingMetadata(Map<Long, Ward> wards, Map<Long, Category> categories,
+                                   Map<Long, List<String>> amenityNames) {
+    }
+
+    private <T> PageResponse<T> mapListings(Page<Listing> listings, BiFunction<Listing, ListingMetadata, T> mapper) {
         if (listings.isEmpty()) {
             return PageResponse.from(listings, ignored -> null);
         }
@@ -55,19 +81,13 @@ public class TrainingListingExportServiceImpl implements TrainingListingExportSe
         List<TrainingAmenityLink> links = listingAmenityRepository.findTrainingLinks(listingIds);
         Map<Long, Amenity> amenities = byId(amenityRepository.findAllById(
                 links.stream().map(TrainingAmenityLink::getAmenityId).collect(Collectors.toSet())));
-        Map<Long, List<String>> amenityNames = amenityNamesByListing(links, amenities);
-
-        return PageResponse.from(listings,
-                listing -> toResponse(listing, wards, categories, amenityNames));
+        ListingMetadata metadata = new ListingMetadata(wards, categories, amenityNamesByListing(links, amenities));
+        return PageResponse.from(listings, listing -> mapper.apply(listing, metadata));
     }
 
-    private TrainingListingResponse toResponse(
-            Listing listing,
-            Map<Long, Ward> wards,
-            Map<Long, Category> categories,
-            Map<Long, List<String>> amenityNames) {
-        Ward ward = wards.get(listing.getWardId());
-        Category category = categories.get(listing.getCategoryId());
+    private TrainingListingResponse toResponse(Listing listing, ListingMetadata metadata) {
+        Ward ward = metadata.wards().get(listing.getWardId());
+        Category category = metadata.categories().get(listing.getCategoryId());
         return TrainingListingResponse.builder()
                 .id(listing.getId())
                 .slug(listing.getSlug())
@@ -81,10 +101,9 @@ public class TrainingListingExportServiceImpl implements TrainingListingExportSe
                 .wardName(ward == null ? null : ward.getName())
                 .latitude(listing.getLatitude())
                 .longitude(listing.getLongitude())
-                .categoryCode(category == null || category.getCode() == null
-                        ? null : category.getCode().name())
+                .categoryCode(categoryCode(category))
                 .categoryName(category == null ? null : category.getName())
-                .amenityNames(amenityNames.getOrDefault(listing.getId(), List.of()))
+                .amenityNames(metadata.amenityNames().getOrDefault(listing.getId(), List.of()))
                 .parkingAvailable(listing.getParkingAvailable())
                 .furnitureStatus(listing.getFurnitureStatus() == null
                         ? null : listing.getFurnitureStatus().name())
@@ -92,6 +111,10 @@ public class TrainingListingExportServiceImpl implements TrainingListingExportSe
                 .publishedAt(listing.getPublishedAt())
                 .updatedAt(listing.getUpdatedAt())
                 .build();
+    }
+
+    private static String categoryCode(Category category) {
+        return category == null || category.getCode() == null ? null : category.getCode().name();
     }
 
     private static Map<Long, List<String>> amenityNamesByListing(

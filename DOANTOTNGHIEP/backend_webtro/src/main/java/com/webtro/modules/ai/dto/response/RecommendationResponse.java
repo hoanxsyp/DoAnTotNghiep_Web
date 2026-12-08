@@ -24,6 +24,7 @@ import java.util.List;
 public class RecommendationResponse {
 
     private String source;
+    private String engine;
     private Boolean personalized;
     private Boolean coldStart;
     private List<String> coldStartStrategy;

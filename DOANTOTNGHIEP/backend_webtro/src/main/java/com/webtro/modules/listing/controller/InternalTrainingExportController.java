@@ -2,17 +2,18 @@ package com.webtro.modules.listing.controller;
 
 import com.webtro.common.ApiResponse;
 import com.webtro.common.PageResponse;
+import com.webtro.constant.ErrorCode;
+import com.webtro.exception.BusinessException;
+import com.webtro.modules.listing.dto.response.RecommendationListingResponse;
 import com.webtro.modules.listing.dto.response.TrainingListingResponse;
 import com.webtro.modules.listing.service.TrainingListingExportService;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.PageRequest;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
-import org.springframework.web.server.ResponseStatusException;
 
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
@@ -39,13 +40,27 @@ public class InternalTrainingExportController {
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "500") int size) {
         verifyToken(suppliedToken);
+        PageResponse<TrainingListingResponse> data = exportService.exportActiveListings(pageRequest(page, size));
+        return ResponseEntity.ok(ApiResponse.success(data, "Training listing snapshot"));
+    }
+
+    @GetMapping("/api/internal/ai/recommendation-listings")
+    public ResponseEntity<ApiResponse<PageResponse<RecommendationListingResponse>>> recommendationListings(
+            @RequestHeader(name = TOKEN_HEADER, required = false) String suppliedToken,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "100") int size) {
+        verifyToken(suppliedToken);
+        PageResponse<RecommendationListingResponse> data =
+                exportService.exportRecommendationListings(pageRequest(page, size));
+        return ResponseEntity.ok(ApiResponse.success(data, "Recommendation listing snapshot"));
+    }
+
+    private PageRequest pageRequest(int page, int size) {
         if (page < 0 || size < 1 || size > 1000) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+            throw new BusinessException(ErrorCode.VALIDATION_FAILED,
                     "page must be >= 0 and size must be between 1 and 1000");
         }
-        PageResponse<TrainingListingResponse> data =
-                exportService.exportActiveListings(PageRequest.of(page, size));
-        return ResponseEntity.ok(ApiResponse.success(data, "Training listing snapshot"));
+        return PageRequest.of(page, size);
     }
 
     private void verifyToken(String suppliedToken) {
@@ -53,7 +68,7 @@ public class InternalTrainingExportController {
         byte[] supplied = (suppliedToken == null ? "" : suppliedToken.trim())
                 .getBytes(StandardCharsets.UTF_8);
         if (expected.length == 0 || !MessageDigest.isEqual(expected, supplied)) {
-            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Invalid AI export token");
+            throw new BusinessException(ErrorCode.UNAUTHORIZED, "Invalid AI export token");
         }
     }
 }

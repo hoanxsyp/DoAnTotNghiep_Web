@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useSelector } from 'react-redux';
 import { useNavigate, Link as RouterLink } from 'react-router-dom';
 import {
   Container, Box, Grid, Typography, Button, Stack, Chip, Paper, TextField, MenuItem,
@@ -13,6 +14,7 @@ import catalogApi from '@/api/catalogApi';
 import ListingGrid from '@/components/listing/ListingGrid';
 import LoadingSkeleton from '@/components/common/LoadingSkeleton';
 import useAuth from '@/hooks/useAuth';
+import { selectAuthBootstrapped } from '@/redux/authSlice';
 import { ROLES, CATEGORY_CODES } from '@/constants';
 import { compactNumber } from '@/utils/format';
 
@@ -77,7 +79,9 @@ const ListingSection = ({ title, icon, listings, loading, error, seeAllTo, hideW
 
 const HomePage = () => {
   const navigate = useNavigate();
-  const { hasAnyRole } = useAuth();
+  const { hasAnyRole, user } = useAuth();
+  const authReady = useSelector(selectAuthBootstrapped);
+  const userId = user?.id;
   const canPost = hasAnyRole([ROLES.LANDLORD, ROLES.ADMIN]);
 
   // Hero search state
@@ -113,11 +117,6 @@ const HomePage = () => {
       .then((d) => alive && setFeatured({ data: toItems(d), loading: false, error: false }))
       .catch(() => alive && setFeatured({ data: [], loading: false, error: true }));
 
-    listingApi
-      .getSuggested({ source: 'HOMEPAGE', size: 8 })
-      .then((d) => alive && setSuggested({ data: toItems(d), loading: false, error: false }))
-      .catch(() => alive && setSuggested({ data: [], loading: false, error: true }));
-
     searchApi
       .searchListings({ size: 8, sort: 'publishedAt,desc' })
       .then((d) => alive && setNewest({ data: toItems(d), loading: false, error: false }))
@@ -127,6 +126,17 @@ const HomePage = () => {
       alive = false;
     };
   }, []);
+
+  useEffect(() => {
+    if (!authReady) return;
+    let alive = true;
+    setSuggested({ data: [], loading: true, error: false });
+    listingApi
+      .getSuggested({ source: 'HOMEPAGE', size: 8 })
+      .then((d) => alive && setSuggested({ data: toItems(d), loading: false, error: false }))
+      .catch(() => alive && setSuggested({ data: [], loading: false, error: true }));
+    return () => { alive = false; };
+  }, [authReady, userId]);
 
   const handleSearch = (e) => {
     e?.preventDefault();
