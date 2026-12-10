@@ -159,7 +159,7 @@ services:
       # --- AI rental price (Spring backend -> FastAPI rental-api) ---
       RENTAL_API_BASE_URL:        ${RENTAL_API_BASE_URL:-http://rental-api:8000}
       RENTAL_API_CONNECT_TIMEOUT: ${RENTAL_API_CONNECT_TIMEOUT:-PT2S}
-      RENTAL_API_REQUEST_TIMEOUT: ${RENTAL_API_REQUEST_TIMEOUT:-PT3S}
+      RENTAL_API_REQUEST_TIMEOUT: ${RENTAL_API_REQUEST_TIMEOUT:-PT10S}
       AI_TRAINING_EXPORT_TOKEN:   ${AI_TRAINING_EXPORT_TOKEN:?Thieu AI_TRAINING_EXPORT_TOKEN trong .env}
       RECOMMENDATION_API_BASE_URL: http://recommendation-api:8000
       # --- AI chatbot (Spring backend -> chatbot-api: PhoBERT + tin that + Gemini) ---

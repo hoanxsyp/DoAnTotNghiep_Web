@@ -131,6 +131,7 @@ public class RentalApiLightgbmPriceEstimator implements PriceEstimator {
     }
 
     private RentalApiResult callRentalApi(PriceInput input, Category category, District district, Ward ward) {
+        long startedAt = System.nanoTime();
         try {
             String body = objectMapper.writeValueAsString(buildPayload(input, category, district, ward));
             HttpRequest request = HttpRequest.newBuilder()
@@ -140,6 +141,8 @@ public class RentalApiLightgbmPriceEstimator implements PriceEstimator {
                     .POST(HttpRequest.BodyPublishers.ofString(body))
                     .build();
             HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
+            log.info("Rental API /predict completed: status={}, durationMs={}",
+                    response.statusCode(), Duration.ofNanos(System.nanoTime() - startedAt).toMillis());
             if (response.statusCode() >= 400) {
                 log.warn("Rental API trả {}: {}", response.statusCode(), response.body());
                 if (response.statusCode() < 500) {
@@ -173,7 +176,9 @@ public class RentalApiLightgbmPriceEstimator implements PriceEstimator {
             throw new BusinessException(ErrorCode.AI_SERVICE_UNAVAILABLE,
                     "Không gọi được rental-api để dự đoán giá", e);
         } catch (IOException | IllegalArgumentException e) {
-            log.warn("Không gọi được rental-api: {}", e.getMessage());
+            log.warn("Không gọi được rental-api: durationMs={}, errorType={}, message={}",
+                    Duration.ofNanos(System.nanoTime() - startedAt).toMillis(),
+                    e.getClass().getSimpleName(), e.getMessage());
             throw new BusinessException(ErrorCode.AI_SERVICE_UNAVAILABLE,
                     "Không gọi được rental-api để dự đoán giá", e);
         }

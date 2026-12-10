@@ -315,7 +315,7 @@ app:
       # Docker Compose override sang http://rental-api:8000
       base-url: ${RENTAL_API_BASE_URL:http://localhost:8002}
       connect-timeout: ${RENTAL_API_CONNECT_TIMEOUT:PT2S}
-      request-timeout: ${RENTAL_API_REQUEST_TIMEOUT:PT3S}
+      request-timeout: ${RENTAL_API_REQUEST_TIMEOUT:PT10S}
     chatbot-api:
       # Module AI chatbot (PhoBERT). false = dùng chatbot theo luật cũ hoàn toàn.
       # Local JVM: http://localhost:8081 ; Docker Compose override sang http://chatbot-api:8080

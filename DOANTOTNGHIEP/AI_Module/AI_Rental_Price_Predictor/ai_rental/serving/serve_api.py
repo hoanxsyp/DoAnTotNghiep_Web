@@ -11,6 +11,8 @@ Docs: http://127.0.0.1:8000/docs
 import hmac
 import os
 import threading
+import logging
+import time
 from functools import lru_cache
 from pathlib import Path
 from typing import List, Optional
@@ -29,6 +31,7 @@ app.add_middleware(CORSMiddleware, allow_origins=["*"],
 
 DATA = Path(__file__).resolve().parents[1] / "data" / "processed" / "hanoi_all_clean.csv"
 RELOAD_LOCK = threading.Lock()
+PREDICT_LOG = logging.getLogger("rental.predict")
 
 
 class PredictRequest(BaseModel):
@@ -125,6 +128,7 @@ def reload_serving_model(x_ai_reload_token: str = Header(default="")):
 
 @app.post("/predict", response_model=PredictResponse)
 def predict(req: PredictRequest):
+    started_at = time.perf_counter()
     locations = _valid_locations()
     if req.district not in locations:
         raise HTTPException(status_code=422, detail="district is not supported by this model")
@@ -140,6 +144,8 @@ def predict(req: PredictRequest):
         raise HTTPException(status_code=422, detail=f"unsupported amenities: {invalid_amenities}")
     r = core.predict(req.district, ward, req.area_m2, req.room_type,
                      req.amenities, req.floor, req.latitude, req.longitude)
+    PREDICT_LOG.info("predict completed district=%s duration_ms=%.1f",
+                     req.district, (time.perf_counter() - started_at) * 1000)
     return PredictResponse(
         predicted_price_million=r["predicted_price_million"],
         price_range=r["price_range"],
