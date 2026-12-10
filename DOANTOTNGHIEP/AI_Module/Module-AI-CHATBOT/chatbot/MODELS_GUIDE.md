@@ -1,17 +1,18 @@
 # Hướng dẫn lấy model PhoBERT cho chatbot
 
-Chatbot dùng 2 model PhoBERT đã fine-tune, chạy trong service `chatbot-nlu`:
+Service `chatbot-nlu` dùng 2 model PhoBERT đã fine-tune và 1 model SBERT:
 
 | Model | Thư mục local (trong `chatbot/`) | Chức năng |
 |---|---|---|
 | Intent | `ml/cmp-runs/intent-focused-v1/model/` | Nhận biết người dùng muốn hỏi gì |
 | NER | `ml/cmp-runs/ner-focused-v1/model/` | Trích xuất khu vực, giá, tiện ích... |
+| SBERT | `ml/cmp-runs/embed-vietnamese-sbert/model/` | Tạo embedding để xếp hạng kết quả |
 
 Mỗi model nặng khoảng 515MB, vượt giới hạn 100MB/file của GitHub, nên **model không nằm trong git**
-(`ml/.gitignore` bỏ qua `cmp-runs/`). Model được lưu trên **Hugging Face Hub**, và
-`scripts/models.conf` ghi model đang ở repo nào, bản nào (hash commit).
+(`ml/.gitignore` bỏ qua `cmp-runs/`). Model được lưu trên **Hugging Face Hub**.
+`scripts/models.conf` ghi repo và revision của hai model PhoBERT; revision SBERT được ghim trong lệnh tải bên dưới.
 
-> Thiếu 2 thư mục này thì `docker compose up` sẽ báo lỗi ở service `chatbot-nlu`
+> Thiếu một trong ba thư mục này thì `docker compose up` sẽ báo lỗi ở service `chatbot-nlu`
 > (bind mount không tìm thấy thư mục nguồn).
 
 ---
@@ -28,11 +29,14 @@ pip install -U huggingface_hub
 #    Trong thư mục chatbot/:
 python scripts/hf_models.py download
 
-# 3. Chạy hệ thống (từ DOANTOTNGHIEP/)
+# 3. Tải SBERT vào thư mục được Compose gắn vào chatbot-nlu.
+python -c "from huggingface_hub import snapshot_download; snapshot_download('keepitreal/vietnamese-sbert', revision='a9467ef2ef47caa6448edeabfd8e5e5ce0fa2a23', local_dir='ml/cmp-runs/embed-vietnamese-sbert/model')"
+
+# 4. Chạy hệ thống (từ DOANTOTNGHIEP/)
 docker compose up -d --build chatbot-nlu chatbot-api
 ```
 
-Script tải khoảng 1GB, mất vài phút tuỳ mạng. Không cần chọn thư mục đích, không cần tài khoản
+Script tải hai model PhoBERT khoảng 1GB; lệnh kế tiếp tải thêm SBERT khoảng 540MB. Mất vài phút tuỳ mạng. Không cần tài khoản
 Hugging Face (nếu repo để public).
 
 ### Khi có model mới

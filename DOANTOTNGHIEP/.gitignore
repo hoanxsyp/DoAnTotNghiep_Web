@@ -50,3 +50,6 @@ yarn-error.log*
 
 # ============================ Docker =================================
 # Du lieu chay that nam trong named volume, khong nam trong repo.
+
+# Ban sao luu du lieu cuc bo (chua du lieu nguoi dung) - khong commit
+backups/

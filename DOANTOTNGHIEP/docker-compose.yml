@@ -324,6 +324,14 @@ services:
         read_only: true
         bind:
           create_host_path: false
+      - type: bind
+        source: ${CHATBOT_EMBED_CHECKPOINT:-./AI_Module/Module-AI-CHATBOT/chatbot/ml/cmp-runs/embed-vietnamese-sbert/model}
+        target: /app/ml/cmp-runs/embed-vietnamese-sbert/model
+        read_only: true
+        bind:
+          create_host_path: false
+    environment:
+      NLU_EMBED_MODEL: /app/ml/cmp-runs/embed-vietnamese-sbert/model
     ports:
       - "${CHATBOT_NLU_EXPOSED_PORT:-8003}:8000"
     healthcheck:
