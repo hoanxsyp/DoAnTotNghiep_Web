@@ -31,7 +31,9 @@ app.add_middleware(CORSMiddleware, allow_origins=["*"],
 
 DATA = Path(__file__).resolve().parents[1] / "data" / "processed" / "hanoi_all_clean.csv"
 RELOAD_LOCK = threading.Lock()
-PREDICT_LOG = logging.getLogger("rental.predict")
+# Logger con của "uvicorn.error": dùng handler + mức INFO uvicorn đã cấu hình sẵn,
+# nếu không log INFO bị root logger (mặc định WARNING) bỏ qua.
+PREDICT_LOG = logging.getLogger("uvicorn.error.predict")
 
 
 class PredictRequest(BaseModel):
