@@ -15,3 +15,5 @@ py_vncorenlp>=0.1.4
 # sentencepiece.bpe.model, transformers convert sang fast tokenizer cần CẢ 2 gói.
 sentencepiece
 protobuf
+# Baseline CRF cho NER trong compare_backbones.py (--models classic).
+sklearn-crfsuite>=0.5

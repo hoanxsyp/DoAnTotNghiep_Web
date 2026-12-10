@@ -1,0 +1,400 @@
+{
+  "config": {
+    "models": [
+      "classic"
+    ],
+    "data": "fb",
+    "seeds": [
+      42,
+      43,
+      44
+    ],
+    "epochs_intent": 5,
+    "epochs_ner": 8,
+    "lr_intent": 2e-05,
+    "lr_ner": 3e-05,
+    "batch_size": 16,
+    "max_length": 128,
+    "intent_real_repeat": null,
+    "ner_real_repeat": null,
+    "lr_C": [
+      1.0,
+      3.0,
+      10.0,
+      30.0,
+      100.0,
+      300.0
+    ],
+    "crf_grid": [
+      [
+        0.1,
+        0.05
+      ],
+      [
+        0.05,
+        0.01
+      ],
+      [
+        0.02,
+        0.005
+      ],
+      [
+        0.3,
+        0.1
+      ],
+      [
+        0.1,
+        0.3
+      ]
+    ],
+    "cv_folds": 3,
+    "no_cv": false,
+    "max_train": null,
+    "ner_only": false,
+    "out": "classic"
+  },
+  "train_desc": [
+    "Train intent: `intent_train_focused_fb_v1` + `intent_train_real` ×2",
+    "Train NER: `ner_train_focused_fb_v2` + `ner_train_real` ×1"
+  ],
+  "models": {
+    "classic": {
+      "model_id": "TF-IDF + LogisticRegression / CRF",
+      "prep": {
+        "encode_seconds": 0.029378414154052734,
+        "truncated_sentences": 0,
+        "unique_sentences": 5577,
+        "ner_round_trip": {
+          "fb": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "tp": 305,
+            "fp": 0,
+            "fn": 0
+          },
+          "gold": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "tp": 69,
+            "fp": 0,
+            "fn": 0
+          },
+          "syn500": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "tp": 851,
+            "fp": 0,
+            "fn": 0
+          }
+        }
+      },
+      "runs": [
+        {
+          "seed": null,
+          "intent_train_seconds": 0.856287956237793,
+          "intent": {
+            "fb": {
+              "accuracy": 0.96,
+              "macro_f1": 0.8888888888888888,
+              "n_correct": 96,
+              "n": 100
+            },
+            "gold": {
+              "accuracy": 0.9285714285714286,
+              "macro_f1": 0.8895790200138026,
+              "n_correct": 26,
+              "n": 28
+            },
+            "syn500": {
+              "accuracy": 0.9,
+              "macro_f1": 0.8975235115702823,
+              "n_correct": 414,
+              "n": 460
+            }
+          },
+          "gold_errors": [
+            {
+              "text": "em cần vào luôn đầu tuần sau nhé mọi người",
+              "gold": "refine_search",
+              "pred": "out_of_scope"
+            },
+            {
+              "text": "1 phòng chung chủ nhưng rẻ, 1 phòng riêng chủ mà đắt hơn 700k",
+              "gold": "compare_rooms",
+              "pred": "search_room"
+            }
+          ],
+          "ner_train_seconds": 30.067131519317627,
+          "ner": {
+            "fb": {
+              "precision": 0.8972602739726028,
+              "recall": 0.8590163934426229,
+              "f1": 0.8777219430485762,
+              "tp": 262,
+              "fp": 30,
+              "fn": 43,
+              "labels": {
+                "DATETIME": {
+                  "precision": 0.5,
+                  "recall": 0.5,
+                  "f1": 0.5,
+                  "tp": 6,
+                  "fp": 6,
+                  "fn": 6
+                },
+                "LOCATION": {
+                  "precision": 0.9733333333333334,
+                  "recall": 0.8390804597701149,
+                  "f1": 0.9012345679012346,
+                  "tp": 73,
+                  "fp": 2,
+                  "fn": 14
+                },
+                "POI": {
+                  "precision": 0.782608695652174,
+                  "recall": 0.9473684210526315,
+                  "f1": 0.8571428571428571,
+                  "tp": 18,
+                  "fp": 5,
+                  "fn": 1
+                },
+                "PRICE_MAX": {
+                  "precision": 0.9454545454545454,
+                  "recall": 0.9454545454545454,
+                  "f1": 0.9454545454545454,
+                  "tp": 52,
+                  "fp": 3,
+                  "fn": 3
+                },
+                "RADIUS": {
+                  "precision": 0.5,
+                  "recall": 0.3333333333333333,
+                  "f1": 0.4,
+                  "tp": 1,
+                  "fp": 1,
+                  "fn": 2
+                },
+                "ROOM_REF": {
+                  "precision": 0.0,
+                  "recall": 0.0,
+                  "f1": 0.0,
+                  "tp": 0,
+                  "fp": 0,
+                  "fn": 2
+                },
+                "ROOM_TYPE": {
+                  "precision": 0.8985507246376812,
+                  "recall": 0.8985507246376812,
+                  "f1": 0.8985507246376812,
+                  "tp": 62,
+                  "fp": 7,
+                  "fn": 7
+                },
+                "UTILITY": {
+                  "precision": 0.9090909090909091,
+                  "recall": 0.8620689655172413,
+                  "f1": 0.8849557522123893,
+                  "tp": 50,
+                  "fp": 5,
+                  "fn": 8
+                }
+              }
+            },
+            "gold": {
+              "precision": 0.9076923076923077,
+              "recall": 0.855072463768116,
+              "f1": 0.8805970149253731,
+              "tp": 59,
+              "fp": 6,
+              "fn": 10,
+              "labels": {
+                "DATETIME": {
+                  "precision": 0.75,
+                  "recall": 0.6923076923076923,
+                  "f1": 0.7199999999999999,
+                  "tp": 9,
+                  "fp": 3,
+                  "fn": 4
+                },
+                "LOCATION": {
+                  "precision": 1.0,
+                  "recall": 0.9411764705882353,
+                  "f1": 0.9696969696969697,
+                  "tp": 16,
+                  "fp": 0,
+                  "fn": 1
+                },
+                "POI": {
+                  "precision": 1.0,
+                  "recall": 1.0,
+                  "f1": 1.0,
+                  "tp": 1,
+                  "fp": 0,
+                  "fn": 0
+                },
+                "PRICE_MAX": {
+                  "precision": 0.8181818181818182,
+                  "recall": 0.9,
+                  "f1": 0.8571428571428572,
+                  "tp": 9,
+                  "fp": 2,
+                  "fn": 1
+                },
+                "RADIUS": {
+                  "precision": 1.0,
+                  "recall": 1.0,
+                  "f1": 1.0,
+                  "tp": 1,
+                  "fp": 0,
+                  "fn": 0
+                },
+                "ROOM_REF": {
+                  "precision": 1.0,
+                  "recall": 1.0,
+                  "f1": 1.0,
+                  "tp": 5,
+                  "fp": 0,
+                  "fn": 0
+                },
+                "ROOM_TYPE": {
+                  "precision": 1.0,
+                  "recall": 0.9166666666666666,
+                  "f1": 0.9565217391304348,
+                  "tp": 11,
+                  "fp": 0,
+                  "fn": 1
+                },
+                "UTILITY": {
+                  "precision": 0.875,
+                  "recall": 0.7,
+                  "f1": 0.7777777777777777,
+                  "tp": 7,
+                  "fp": 1,
+                  "fn": 3
+                }
+              }
+            },
+            "syn500": {
+              "precision": 0.8568019093078759,
+              "recall": 0.8437132784958872,
+              "f1": 0.8502072232089996,
+              "tp": 718,
+              "fp": 120,
+              "fn": 133,
+              "labels": {
+                "AREA_MIN": {
+                  "precision": 1.0,
+                  "recall": 1.0,
+                  "f1": 1.0,
+                  "tp": 35,
+                  "fp": 0,
+                  "fn": 0
+                },
+                "DATETIME": {
+                  "precision": 0.711340206185567,
+                  "recall": 0.69,
+                  "f1": 0.700507614213198,
+                  "tp": 69,
+                  "fp": 28,
+                  "fn": 31
+                },
+                "LOCATION": {
+                  "precision": 0.8987341772151899,
+                  "recall": 0.8352941176470589,
+                  "f1": 0.8658536585365854,
+                  "tp": 71,
+                  "fp": 8,
+                  "fn": 14
+                },
+                "POI": {
+                  "precision": 0.9193548387096774,
+                  "recall": 0.8769230769230769,
+                  "f1": 0.8976377952755904,
+                  "tp": 57,
+                  "fp": 5,
+                  "fn": 8
+                },
+                "PRICE_MAX": {
+                  "precision": 0.8679245283018868,
+                  "recall": 0.8363636363636363,
+                  "f1": 0.8518518518518519,
+                  "tp": 46,
+                  "fp": 7,
+                  "fn": 9
+                },
+                "PRICE_MIN": {
+                  "precision": 0.5625,
+                  "recall": 0.6,
+                  "f1": 0.5806451612903225,
+                  "tp": 9,
+                  "fp": 7,
+                  "fn": 6
+                },
+                "RADIUS": {
+                  "precision": 0.76,
+                  "recall": 0.6333333333333333,
+                  "f1": 0.6909090909090909,
+                  "tp": 19,
+                  "fp": 6,
+                  "fn": 11
+                },
+                "ROOM_REF": {
+                  "precision": 0.9033333333333333,
+                  "recall": 0.9186440677966101,
+                  "f1": 0.9109243697478991,
+                  "tp": 271,
+                  "fp": 29,
+                  "fn": 24
+                },
+                "ROOM_TYPE": {
+                  "precision": 0.9358974358974359,
+                  "recall": 0.8588235294117647,
+                  "f1": 0.8957055214723926,
+                  "tp": 73,
+                  "fp": 5,
+                  "fn": 12
+                },
+                "UTILITY": {
+                  "precision": 0.7311827956989247,
+                  "recall": 0.7906976744186046,
+                  "f1": 0.7597765363128492,
+                  "tp": 68,
+                  "fp": 25,
+                  "fn": 18
+                }
+              }
+            }
+          },
+          "latency_cpu": {
+            "mean_ms": 1.979408423894232,
+            "p95_ms": 2.9052000027149916
+          }
+        }
+      ],
+      "hparams": {
+        "intent_cv": {
+          "1.0": 0.963887603754562,
+          "3.0": 0.9666673254095709,
+          "10.0": 0.9667316057285921,
+          "30.0": 0.967769066949698,
+          "100.0": 0.9653545311461982,
+          "300.0": 0.9665057370991911
+        },
+        "intent_C": 30.0,
+        "ner_cv": {
+          "c1=0.1,c2=0.05": 0.9428439598992586,
+          "c1=0.05,c2=0.01": 0.944255508495754,
+          "c1=0.02,c2=0.005": 0.9439944011664613,
+          "c1=0.3,c2=0.1": 0.9375047383581324,
+          "c1=0.1,c2=0.3": 0.9400241196589989
+        },
+        "crf_c1": 0.05,
+        "crf_c2": 0.01,
+        "total_seconds": 348.39385628700256
+      }
+    }
+  }
+}

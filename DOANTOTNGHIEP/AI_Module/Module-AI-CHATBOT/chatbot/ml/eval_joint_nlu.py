@@ -106,6 +106,8 @@ def main():
     parser.add_argument("output", type=Path)
     parser.add_argument("--intent-model", default=None, help="Mặc định: out-intent")
     parser.add_argument("--ner-model", default=None, help="Mặc định: out-ner")
+    parser.add_argument("--group", action="append", default=[], metavar="TEN=NGUON1,NGUON2",
+                        help="Chấm thêm nhóm gộp nhiều nguồn, vd. --group real=fb_real,gold")
     args = parser.parse_args()
     dataset_bytes = args.dataset.read_bytes()
     rows = [json.loads(line) for line in dataset_bytes.decode("utf-8-sig").splitlines()]
@@ -118,6 +120,21 @@ def main():
         "models": {"intent": args.intent_model or "out-intent", "ner": args.ner_model or "out-ner"},
         **evaluate(rows),
     }
+    # Bộ test ghép nhiều nguồn (cột `source`, vd. nlu_test_combined.jsonl): chấm thêm từng nguồn
+    # và các nhóm --group để báo cáo điểm tách theo nguồn.
+    sources = sorted({row["source"] for row in rows if "source" in row})
+    groups = {src: [src] for src in sources}
+    for spec in args.group:
+        name, _, members = spec.partition("=")
+        members = [m for m in members.split(",") if m]
+        if not name or not members or set(members) - set(sources):
+            raise ValueError(f"--group không hợp lệ: {spec!r} (nguồn có: {sources})")
+        groups[name] = members
+    if len(sources) > 1:
+        result["by_source"] = {
+            name: evaluate([row for row in rows if row.get("source") in members])
+            for name, members in groups.items()
+        }
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(args.output)

@@ -1,0 +1,150 @@
+{"text": "rẻ hơn chút nữa được không ạ, tầm 2tr8 thôi", "intent": "refine_search", "entities": [{"text": "2tr8", "label": "PRICE_MAX"}]}
+{"text": "có cái nào có điều hoà với nóng lạnh không em", "intent": "refine_search", "entities": [{"text": "điều hoà", "label": "UTILITY"}, {"text": "nóng lạnh", "label": "UTILITY"}]}
+{"text": "Thôi tăng lên 4tr cũng được", "intent": "refine_search", "entities": [{"text": "4tr", "label": "PRICE_MAX"}]}
+{"text": "loc giup minh phong co ban cong voi", "intent": "refine_search", "entities": [{"text": "ban cong", "label": "UTILITY"}]}
+{"text": "ko chung chủ thì lọc lại hộ e vs", "intent": "refine_search", "entities": [{"text": "ko chung chủ", "label": "UTILITY"}]}
+{"text": "Chỉ lấy mấy phòng ở Thanh Xuân thôi ạ", "intent": "refine_search", "entities": [{"text": "Thanh Xuân", "label": "LOCATION"}]}
+{"text": "gan DH Bach Khoa hon duoc ko", "intent": "refine_search", "entities": [{"text": "DH Bach Khoa", "label": "POI"}]}
+{"text": "trên 25m2 thôi nhé, nhỏ quá ở chật", "intent": "refine_search", "entities": [{"text": "25m2", "label": "AREA_MIN"}]}
+{"text": "Mình cần chỗ để xe máy nữa, bỏ mấy phòng không có đi", "intent": "refine_search", "entities": [{"text": "chỗ để xe máy", "label": "UTILITY"}]}
+{"text": "con phong nao gio giac tu do k a", "intent": "refine_search", "entities": [{"text": "gio giac tu do", "label": "UTILITY"}]}
+{"text": "vskk + máy giặt riêng thì có ko ad", "intent": "refine_search", "entities": [{"text": "vskk", "label": "UTILITY"}, {"text": "máy giặt riêng", "label": "UTILITY"}]}
+{"text": "Anh muốn chung cư mini thôi, phòng trọ thường thì bỏ qua", "intent": "refine_search", "entities": [{"text": "chung cư mini", "label": "ROOM_TYPE"}]}
+{"text": "trong vòng 1km quanh Times City thôi được không shop", "intent": "refine_search", "entities": [{"text": "trong vòng 1km", "label": "RADIUS"}, {"text": "Times City", "label": "POI"}]}
+{"text": "dat qua, duoi 3 cu co ko", "intent": "refine_search", "entities": [{"text": "3 cu", "label": "PRICE_MAX"}]}
+{"text": "Còn căn nào rộng hơn không", "intent": "refine_search", "entities": []}
+{"text": "gác xép có k ạ, lọc giúp e", "intent": "refine_search", "entities": [{"text": "gác xép", "label": "UTILITY"}]}
+{"text": "cho t xem mấy phòng từ 2tr đến 3tr5 thôi", "intent": "refine_search", "entities": [{"text": "2tr", "label": "PRICE_MIN"}, {"text": "3tr5", "label": "PRICE_MAX"}]}
+{"text": "Dời sang khu Mỹ Đình có được không em, chỗ đấy gần công ty anh hơn", "intent": "refine_search", "entities": [{"text": "Mỹ Đình", "label": "LOCATION"}]}
+{"text": "2 người ở được thì lọc ra giúp mình", "intent": "refine_search", "entities": [{"text": "2 người ở", "label": "ROOM_TYPE"}]}
+{"text": "bo may phong o tang cao di, minh thich tang thap thoi", "intent": "refine_search", "entities": []}
+{"text": "Phòng khép kín thôi nha, ko ở chung vs ai đâu", "intent": "refine_search", "entities": [{"text": "Phòng khép kín", "label": "ROOM_TYPE"}]}
+{"text": "co nao gan bv Bach Mai hon k", "intent": "refine_search", "entities": [{"text": "bv Bach Mai", "label": "POI"}]}
+{"text": "hơi xa, gần Học viện Ngân hàng hơn tí đc ko", "intent": "refine_search", "entities": [{"text": "Học viện Ngân hàng", "label": "POI"}]}
+{"text": "Mấy cái trên có cái nào ở luôn được không, e cần dọn vào ngay", "intent": "refine_search", "entities": [{"text": "ở luôn", "label": "DATETIME"}]}
+{"text": "giá 3 triệu rưỡi đổ lại thôi ạ", "intent": "refine_search", "entities": [{"text": "3 triệu rưỡi", "label": "PRICE_MAX"}]}
+{"text": "toan phong be qua, co cai nao tren 20m2 khong", "intent": "refine_search", "entities": [{"text": "20m2", "label": "AREA_MIN"}]}
+{"text": "lọc theo đầu tháng 1 trống phòng hộ chị với", "intent": "refine_search", "entities": [{"text": "đầu tháng 1", "label": "DATETIME"}]}
+{"text": "nhà nguyên căn có không, bọn mình 4 đứa", "intent": "refine_search", "entities": [{"text": "nhà nguyên căn", "label": "ROOM_TYPE"}]}
+{"text": "ok nhưng phải có thang máy nhé", "intent": "refine_search", "entities": [{"text": "thang máy", "label": "UTILITY"}]}
+{"text": "Tui chỉ cần quanh Hoàng Mai, mấy quận khác bỏ hết", "intent": "refine_search", "entities": [{"text": "Hoàng Mai", "label": "LOCATION"}]}
+{"text": "Bỏ tiêu chí điều hoà đi cho rẻ, ko cần đâu", "intent": "refine_search", "entities": [{"text": "điều hoà", "label": "UTILITY"}]}
+{"text": "xem lại mấy phòng giống phòng số 2 nhưng rẻ hơn đc k", "intent": "refine_search", "entities": [{"text": "phòng số 2", "label": "ROOM_REF"}]}
+{"text": "nâng ngân sách lên 5 củ luôn", "intent": "refine_search", "entities": [{"text": "5 củ", "label": "PRICE_MAX"}]}
+{"text": "ad oi, co phong nao cho nuoi meo khong", "intent": "refine_search", "entities": [{"text": "cho nuoi meo", "label": "UTILITY"}]}
+{"text": "kiểu như phòng 1 với phòng 4 ấy, còn cái nào tương tự ở Đống Đa ko", "intent": "refine_search", "entities": [{"text": "phòng 1", "label": "ROOM_REF"}, {"text": "phòng 4", "label": "ROOM_REF"}, {"text": "Đống Đa", "label": "LOCATION"}]}
+{"text": "bán kính 2km từ Đại học Thương Mại thôi nhé", "intent": "refine_search", "entities": [{"text": "bán kính 2km", "label": "RADIUS"}, {"text": "Đại học Thương Mại", "label": "POI"}]}
+{"text": "Sắp xếp theo giá từ thấp đến cao giúp mình", "intent": "refine_search", "entities": []}
+{"text": "k co ban cong cung dc, mien la co cua so", "intent": "refine_search", "entities": [{"text": "cua so", "label": "UTILITY"}]}
+{"text": "Thế còn bên Hai Bà Trưng thì sao", "intent": "refine_search", "entities": [{"text": "Hai Bà Trưng", "label": "LOCATION"}]}
+{"text": "chủ ko ở chung + có máy giặt chung thì càng tốt", "intent": "refine_search", "entities": [{"text": "chủ ko ở chung", "label": "UTILITY"}, {"text": "máy giặt chung", "label": "UTILITY"}]}
+{"text": "e đi làm ở Keangnam, lọc phòng gần đó thôi", "intent": "refine_search", "entities": [{"text": "Keangnam", "label": "POI"}]}
+{"text": "dưới 3500k thôi, sinh viên nghèo lắm ạ", "intent": "refine_search", "entities": [{"text": "3500k", "label": "PRICE_MAX"}]}
+{"text": "Cái đầu tiên ổn đấy, còn phòng nào tương tự mà có nóng lạnh không", "intent": "refine_search", "entities": [{"text": "Cái đầu tiên", "label": "ROOM_REF"}, {"text": "nóng lạnh", "label": "UTILITY"}]}
+{"text": "o ghep cung dc, mien re", "intent": "refine_search", "entities": [{"text": "o ghep", "label": "ROOM_TYPE"}]}
+{"text": "Ưu tiên đường Xuân Thủy hoặc Trần Quốc Hoàn nhé", "intent": "refine_search", "entities": [{"text": "đường Xuân Thủy", "label": "LOCATION"}, {"text": "Trần Quốc Hoàn", "label": "LOCATION"}]}
+{"text": "phong dien 3k5/so tro xuong thoi", "intent": "refine_search", "entities": []}
+{"text": "giờ giấc thoải mái + để xe free thì còn mấy cái", "intent": "refine_search", "entities": [{"text": "giờ giấc thoải mái", "label": "UTILITY"}, {"text": "để xe free", "label": "UTILITY"}]}
+{"text": "Đổi ý rồi, gần bến xe Mỹ Đình thì tốt hơn", "intent": "refine_search", "entities": [{"text": "bến xe Mỹ Đình", "label": "POI"}]}
+{"text": "nhiu qua, loc bot di, chi lay may cai co dieu hoa thoi", "intent": "refine_search", "entities": [{"text": "dieu hoa", "label": "UTILITY"}]}
+{"text": "hmm hơi đắt, có cái nào 3.2tr không", "intent": "refine_search", "entities": [{"text": "3.2tr", "label": "PRICE_MAX"}]}
+{"text": "phòng 1 với phòng 3 cái nào rộng hơn ạ", "intent": "compare_rooms", "entities": [{"text": "phòng 1", "label": "ROOM_REF"}, {"text": "phòng 3", "label": "ROOM_REF"}]}
+{"text": "so sanh giup minh can so 2 va can so 4 voi", "intent": "compare_rooms", "entities": [{"text": "can so 2", "label": "ROOM_REF"}, {"text": "can so 4", "label": "ROOM_REF"}]}
+{"text": "cái đầu vs cái cuối cái nào rẻ hơn", "intent": "compare_rooms", "entities": [{"text": "cái đầu", "label": "ROOM_REF"}, {"text": "cái cuối", "label": "ROOM_REF"}]}
+{"text": "Giữa phòng số 2 và phòng số 5, em nên chọn phòng nào để gần Đại học Kinh tế Quốc dân hơn?", "intent": "compare_rooms", "entities": [{"text": "phòng số 2", "label": "ROOM_REF"}, {"text": "phòng số 5", "label": "ROOM_REF"}, {"text": "Đại học Kinh tế Quốc dân", "label": "POI"}]}
+{"text": "p1 p2 p3 cái nào có điều hoà", "intent": "compare_rooms", "entities": [{"text": "p1", "label": "ROOM_REF"}, {"text": "p2", "label": "ROOM_REF"}, {"text": "p3", "label": "ROOM_REF"}, {"text": "điều hoà", "label": "UTILITY"}]}
+{"text": "Hai căn đầu khác nhau chỗ nào vậy shop", "intent": "compare_rooms", "entities": [{"text": "Hai căn đầu", "label": "ROOM_REF"}]}
+{"text": "tien dien phong 3 voi phong 6 ben nao re hon", "intent": "compare_rooms", "entities": [{"text": "phong 3", "label": "ROOM_REF"}, {"text": "phong 6", "label": "ROOM_REF"}]}
+{"text": "e phân vân giữa căn ở Cầu Giấy với căn ở Đống Đa quá, a tư vấn giúp e vs", "intent": "compare_rooms", "entities": [{"text": "căn ở Cầu Giấy", "label": "ROOM_REF"}, {"text": "căn ở Đống Đa", "label": "ROOM_REF"}]}
+{"text": "Phòng thứ 2 và thứ 3 cái nào có ban công?", "intent": "compare_rooms", "entities": [{"text": "Phòng thứ 2", "label": "ROOM_REF"}, {"text": "thứ 3", "label": "ROOM_REF"}, {"text": "ban công", "label": "UTILITY"}]}
+{"text": "ccmn số 1 vs phòng trọ số 4 thì ở cái nào thoải mái hơn ad", "intent": "compare_rooms", "entities": [{"text": "ccmn số 1", "label": "ROOM_REF"}, {"text": "phòng trọ số 4", "label": "ROOM_REF"}]}
+{"text": "trong 3 phong vua gui, cai nao gan Bach Khoa nhat", "intent": "compare_rooms", "entities": [{"text": "3 phong vua gui", "label": "ROOM_REF"}, {"text": "Bach Khoa", "label": "POI"}]}
+{"text": "So với phòng 1 thì phòng 2 có đáng thêm 500k không nhỉ", "intent": "compare_rooms", "entities": [{"text": "phòng 1", "label": "ROOM_REF"}, {"text": "phòng 2", "label": "ROOM_REF"}]}
+{"text": "căn này với căn lúc nãy cái nào thoáng hơn", "intent": "compare_rooms", "entities": [{"text": "căn này", "label": "ROOM_REF"}, {"text": "căn lúc nãy", "label": "ROOM_REF"}]}
+{"text": "Mình muốn so sánh tiền cọc của phòng 2, phòng 4 và phòng 7", "intent": "compare_rooms", "entities": [{"text": "phòng 2", "label": "ROOM_REF"}, {"text": "phòng 4", "label": "ROOM_REF"}, {"text": "phòng 7", "label": "ROOM_REF"}]}
+{"text": "2 cai dau cai nao k chung chu", "intent": "compare_rooms", "entities": [{"text": "2 cai dau", "label": "ROOM_REF"}, {"text": "k chung chu", "label": "UTILITY"}]}
+{"text": "Nếu đi làm ở Keangnam thì nên ở phòng 3 hay phòng 5 hơn ạ?", "intent": "compare_rooms", "entities": [{"text": "Keangnam", "label": "POI"}, {"text": "phòng 3", "label": "ROOM_REF"}, {"text": "phòng 5", "label": "ROOM_REF"}]}
+{"text": "dt phong 1 va phong 2 chenh nhau nhieu ko", "intent": "compare_rooms", "entities": [{"text": "phong 1", "label": "ROOM_REF"}, {"text": "phong 2", "label": "ROOM_REF"}]}
+{"text": "tui thấy căn số 3 với số 6 na ná nhau, khác gì k", "intent": "compare_rooms", "entities": [{"text": "căn số 3", "label": "ROOM_REF"}, {"text": "số 6", "label": "ROOM_REF"}]}
+{"text": "Phòng nào trong mấy phòng trên có vskk với nóng lạnh đầy đủ nhất", "intent": "compare_rooms", "entities": [{"text": "mấy phòng trên", "label": "ROOM_REF"}, {"text": "vskk", "label": "UTILITY"}, {"text": "nóng lạnh", "label": "UTILITY"}]}
+{"text": "chot giua phong 2 voi phong 4 thoi, ad thay cai nao hop sv hon", "intent": "compare_rooms", "entities": [{"text": "phong 2", "label": "ROOM_REF"}, {"text": "phong 4", "label": "ROOM_REF"}]}
+{"text": "Cái ở Kim Mã với cái ở Giảng Võ, chỗ nào an ninh tốt hơn chị?", "intent": "compare_rooms", "entities": [{"text": "Cái ở Kim Mã", "label": "ROOM_REF"}, {"text": "cái ở Giảng Võ", "label": "ROOM_REF"}]}
+{"text": "p5 vs p8 giờ giấc bên nào thoải mái hơn", "intent": "compare_rooms", "entities": [{"text": "p5", "label": "ROOM_REF"}, {"text": "p8", "label": "ROOM_REF"}]}
+{"text": "Tính cả điện nước thì phòng 1 với phòng 3 một tháng hết khoảng bao nhiêu, cái nào đỡ tốn hơn?", "intent": "compare_rooms", "entities": [{"text": "phòng 1", "label": "ROOM_REF"}, {"text": "phòng 3", "label": "ROOM_REF"}]}
+{"text": "may phong nay phong nao co cho de xe rong nhat", "intent": "compare_rooms", "entities": [{"text": "may phong nay", "label": "ROOM_REF"}, {"text": "cho de xe", "label": "UTILITY"}]}
+{"text": "Em ở 2 người thì căn 2 hay căn 5 hợp hơn ạ", "intent": "compare_rooms", "entities": [{"text": "2 người", "label": "ROOM_TYPE"}, {"text": "căn 2", "label": "ROOM_REF"}, {"text": "căn 5", "label": "ROOM_REF"}]}
+{"text": "gác xép phòng 4 có to hơn phòng 6 ko e", "intent": "compare_rooms", "entities": [{"text": "gác xép", "label": "UTILITY"}, {"text": "phòng 4", "label": "ROOM_REF"}, {"text": "phòng 6", "label": "ROOM_REF"}]}
+{"text": "Xếp hạng giúp mình 3 phòng đầu theo độ hợp lý giá cả nhé", "intent": "compare_rooms", "entities": [{"text": "3 phòng đầu", "label": "ROOM_REF"}]}
+{"text": "cái thứ nhất 3tr2 cái thứ hai 3tr8, chênh 600k thì hơn nhau ở điểm gì", "intent": "compare_rooms", "entities": [{"text": "cái thứ nhất", "label": "ROOM_REF"}, {"text": "3tr2", "label": "PRICE_MAX"}, {"text": "cái thứ hai", "label": "ROOM_REF"}, {"text": "3tr8", "label": "PRICE_MAX"}]}
+{"text": "di bo ra Hoc vien Bao chi thi phong 1 hay phong 2 gan hon", "intent": "compare_rooms", "entities": [{"text": "Hoc vien Bao chi", "label": "POI"}, {"text": "phong 1", "label": "ROOM_REF"}, {"text": "phong 2", "label": "ROOM_REF"}]}
+{"text": "Anh thấy căn Hoàng Mai rẻ hơn nhưng xa, còn căn Thanh Xuân gần mà đắt, nên chọn bên nào?", "intent": "compare_rooms", "entities": [{"text": "căn Hoàng Mai", "label": "ROOM_REF"}, {"text": "căn Thanh Xuân", "label": "ROOM_REF"}]}
+{"text": "ad oi phong 3 voi phong 7 cai nao moi xay hon", "intent": "compare_rooms", "entities": [{"text": "phong 3", "label": "ROOM_REF"}, {"text": "phong 7", "label": "ROOM_REF"}]}
+{"text": "lập bảng so sánh 4 phòng vừa rồi được k ạ", "intent": "compare_rooms", "entities": [{"text": "4 phòng vừa rồi", "label": "ROOM_REF"}]}
+{"text": "Phòng có máy giặt riêng thì phòng 2, còn phòng 5 dùng chung, vậy tổng chi phí bên nào hời hơn?", "intent": "compare_rooms", "entities": [{"text": "máy giặt riêng", "label": "UTILITY"}, {"text": "phòng 2", "label": "ROOM_REF"}, {"text": "phòng 5", "label": "ROOM_REF"}]}
+{"text": "cọc căn 1 với căn 4 bên nào ít hơn", "intent": "compare_rooms", "entities": [{"text": "căn 1", "label": "ROOM_REF"}, {"text": "căn 4", "label": "ROOM_REF"}]}
+{"text": "t định xem phòng 2 với phòng 3 nhưng muốn biết cái nào rộng hơn trước đã", "intent": "compare_rooms", "entities": [{"text": "phòng 2", "label": "ROOM_REF"}, {"text": "phòng 3", "label": "ROOM_REF"}]}
+{"text": "Ngoài giá ra thì phòng đầu tiên với phòng cuối khác nhau gì nữa ạ", "intent": "compare_rooms", "entities": [{"text": "phòng đầu tiên", "label": "ROOM_REF"}, {"text": "phòng cuối", "label": "ROOM_REF"}]}
+{"text": "chung cu mini o Nguyen Trai vs phong khep kin o Khuong Dinh, ben nao dang tien hon", "intent": "compare_rooms", "entities": [{"text": "chung cu mini o Nguyen Trai", "label": "ROOM_REF"}, {"text": "phong khep kin o Khuong Dinh", "label": "ROOM_REF"}]}
+{"text": "căn 2 cách bv Bạch Mai bao xa so vs căn 3", "intent": "compare_rooms", "entities": [{"text": "căn 2", "label": "ROOM_REF"}, {"text": "bv Bạch Mai", "label": "POI"}, {"text": "căn 3", "label": "ROOM_REF"}]}
+{"text": "Thế phòng 4 có hơn phòng 1 không", "intent": "compare_rooms", "entities": [{"text": "phòng 4", "label": "ROOM_REF"}, {"text": "phòng 1", "label": "ROOM_REF"}]}
+{"text": "trong 2 căn trên 25m2 thì căn nào nhiều ánh sáng hơn", "intent": "compare_rooms", "entities": [{"text": "2 căn trên 25m2", "label": "ROOM_REF"}]}
+{"text": "Đầu tháng 2 em dọn vào, phòng 3 với phòng 5 cái nào trống kịp và rẻ hơn ạ?", "intent": "compare_rooms", "entities": [{"text": "Đầu tháng 2", "label": "DATETIME"}, {"text": "phòng 3", "label": "ROOM_REF"}, {"text": "phòng 5", "label": "ROOM_REF"}]}
+{"text": "nc phong 2 tinh theo nguoi, phong 6 tinh theo khoi, vay cai nao re hon cho 1 nguoi o", "intent": "compare_rooms", "entities": [{"text": "phong 2", "label": "ROOM_REF"}, {"text": "phong 6", "label": "ROOM_REF"}]}
+{"text": "hợp đồng căn số 1 vs căn số 3 cái nào linh hoạt hơn, e chỉ ở 6 tháng", "intent": "compare_rooms", "entities": [{"text": "căn số 1", "label": "ROOM_REF"}, {"text": "căn số 3", "label": "ROOM_REF"}]}
+{"text": "Shop ơi, nhà nguyên căn ở Long Biên với 2 phòng ghép ở Gia Lâm thì cái nào kinh tế hơn cho nhóm 4 người", "intent": "compare_rooms", "entities": [{"text": "nhà nguyên căn ở Long Biên", "label": "ROOM_REF"}, {"text": "2 phòng ghép ở Gia Lâm", "label": "ROOM_REF"}, {"text": "4 người", "label": "ROOM_TYPE"}]}
+{"text": "ưu nhược điểm từng phòng trong list giúp chị với", "intent": "compare_rooms", "entities": [{"text": "từng phòng trong list", "label": "ROOM_REF"}]}
+{"text": "phòng 1 rộng hơn hay phòng 2", "intent": "compare_rooms", "entities": [{"text": "phòng 1", "label": "ROOM_REF"}, {"text": "phòng 2", "label": "ROOM_REF"}]}
+{"text": "Thật ra em thích cả 2 căn đầu, có cách nào biết căn nào ồn hơn không", "intent": "compare_rooms", "entities": [{"text": "2 căn đầu", "label": "ROOM_REF"}]}
+{"text": "ve gan ben xe Giap Bat thi trong 3 phong do phong nao tien nhat", "intent": "compare_rooms", "entities": [{"text": "ben xe Giap Bat", "label": "POI"}, {"text": "3 phong do", "label": "ROOM_REF"}]}
+{"text": "p.2 dien 4k p.4 dien 3k5, xai dieu hoa nhieu thi cai nao loi hon", "intent": "compare_rooms", "entities": [{"text": "p.2", "label": "ROOM_REF"}, {"text": "p.4", "label": "ROOM_REF"}, {"text": "dieu hoa", "label": "UTILITY"}]}
+{"text": "Cuối cùng thì phòng nào tốt nhất trong mấy cái a gửi ạ?", "intent": "compare_rooms", "entities": [{"text": "mấy cái a gửi", "label": "ROOM_REF"}]}
+{"text": "cho e xem phòng số 2 chiều mai lúc 5h nhé", "intent": "book_appointment", "entities": [{"text": "phòng số 2", "label": "ROOM_REF"}, {"text": "chiều mai lúc 5h", "label": "DATETIME"}]}
+{"text": "Mình muốn đặt lịch xem căn đầu tiên vào sáng thứ 7 được không ạ?", "intent": "book_appointment", "entities": [{"text": "căn đầu tiên", "label": "ROOM_REF"}, {"text": "sáng thứ 7", "label": "DATETIME"}]}
+{"text": "toi nay 8h qua xem phong 3 dc ko a", "intent": "book_appointment", "entities": [{"text": "toi nay 8h", "label": "DATETIME"}, {"text": "phong 3", "label": "ROOM_REF"}]}
+{"text": "hẹn xem p4 trưa nay đc k ad", "intent": "book_appointment", "entities": [{"text": "p4", "label": "ROOM_REF"}, {"text": "trưa nay", "label": "DATETIME"}]}
+{"text": "Đặt lịch đi xem phòng này giúp chị nhé", "intent": "book_appointment", "entities": [{"text": "phòng này", "label": "ROOM_REF"}]}
+{"text": "chu nhat tuan nay em ranh, xem can so 5 luc 9h sang duoc khong", "intent": "book_appointment", "entities": [{"text": "chu nhat tuan nay", "label": "DATETIME"}, {"text": "can so 5", "label": "ROOM_REF"}, {"text": "9h sang", "label": "DATETIME"}]}
+{"text": "Anh tan làm tầm 6h rưỡi, qua xem cái ở Láng Hạ được không em?", "intent": "book_appointment", "entities": [{"text": "6h rưỡi", "label": "DATETIME"}, {"text": "cái ở Láng Hạ", "label": "ROOM_REF"}]}
+{"text": "book lịch xem phòng 1 thứ 3 tuần sau giúp t", "intent": "book_appointment", "entities": [{"text": "phòng 1", "label": "ROOM_REF"}, {"text": "thứ 3 tuần sau", "label": "DATETIME"}]}
+{"text": "Ngày mai em qua xem được không ạ", "intent": "book_appointment", "entities": [{"text": "Ngày mai", "label": "DATETIME"}]}
+{"text": "khi nao chu nha ranh de minh qua xem phong thu 2 nhi", "intent": "book_appointment", "entities": [{"text": "phong thu 2", "label": "ROOM_REF"}]}
+{"text": "3h chiều nay xem căn ccmn ở Trung Kính đc ko a", "intent": "book_appointment", "entities": [{"text": "3h chiều nay", "label": "DATETIME"}, {"text": "căn ccmn ở Trung Kính", "label": "ROOM_REF"}]}
+{"text": "Cho mình xin lịch xem phòng cuối cùng, tối thứ 6 sau 7h là ok nhất", "intent": "book_appointment", "entities": [{"text": "phòng cuối cùng", "label": "ROOM_REF"}, {"text": "tối thứ 6 sau 7h", "label": "DATETIME"}]}
+{"text": "e muốn qua xem luôn bây giờ có được k", "intent": "book_appointment", "entities": [{"text": "bây giờ", "label": "DATETIME"}]}
+{"text": "Lich xem phong 2 doi sang 10h sang mai duoc khong ad, chieu e ban mat roi", "intent": "book_appointment", "entities": [{"text": "phong 2", "label": "ROOM_REF"}, {"text": "10h sang mai", "label": "DATETIME"}]}
+{"text": "huỷ lịch xem phòng 3 chiều nay giúp e nhé, e dời sang thứ 5", "intent": "book_appointment", "entities": [{"text": "phòng 3", "label": "ROOM_REF"}, {"text": "chiều nay", "label": "DATETIME"}, {"text": "thứ 5", "label": "DATETIME"}]}
+{"text": "Sáng mai tầm 8h mình đi xem cả phòng 1 với phòng 4 luôn một thể được không?", "intent": "book_appointment", "entities": [{"text": "Sáng mai tầm 8h", "label": "DATETIME"}, {"text": "phòng 1", "label": "ROOM_REF"}, {"text": "phòng 4", "label": "ROOM_REF"}]}
+{"text": "ok chốt căn này, hẹn chủ nhà giúp t", "intent": "book_appointment", "entities": [{"text": "căn này", "label": "ROOM_REF"}]}
+{"text": "toi chi xem duoc cuoi tuan thoi, phong o Kim Giang thu 7 co ai dan di xem ko", "intent": "book_appointment", "entities": [{"text": "cuoi tuan", "label": "DATETIME"}, {"text": "phong o Kim Giang", "label": "ROOM_REF"}, {"text": "thu 7", "label": "DATETIME"}]}
+{"text": "Em học ở Đại học Thủy Lợi, tan học 11h30, qua xem căn số 3 luôn trưa mai được không ạ?", "intent": "book_appointment", "entities": [{"text": "Đại học Thủy Lợi", "label": "POI"}, {"text": "11h30", "label": "DATETIME"}, {"text": "căn số 3", "label": "ROOM_REF"}, {"text": "trưa mai", "label": "DATETIME"}]}
+{"text": "xếp lịch đi xem phòng cho a vào 17h hôm nay", "intent": "book_appointment", "entities": [{"text": "17h hôm nay", "label": "DATETIME"}]}
+{"text": "Phòng 2 còn trống thì cho em qua xem tối nay luôn ạ", "intent": "book_appointment", "entities": [{"text": "Phòng 2", "label": "ROOM_REF"}, {"text": "tối nay", "label": "DATETIME"}]}
+{"text": "mai e qua dc ko", "intent": "book_appointment", "entities": [{"text": "mai", "label": "DATETIME"}]}
+{"text": "Hẹn giúp chị xem nhà nguyên căn ở Ngọc Thụy chiều chủ nhật nhé, chị đi cùng chồng", "intent": "book_appointment", "entities": [{"text": "nhà nguyên căn ở Ngọc Thụy", "label": "ROOM_REF"}, {"text": "chiều chủ nhật", "label": "DATETIME"}]}
+{"text": "ad oi dang ky xem phong thu 4 vao 2h chieu thu 4 nha", "intent": "book_appointment", "entities": [{"text": "phong thu 4", "label": "ROOM_REF"}, {"text": "2h chieu thu 4", "label": "DATETIME"}]}
+{"text": "Thứ 2 tuần sau xem phòng được không, giờ nào cũng được", "intent": "book_appointment", "entities": [{"text": "Thứ 2 tuần sau", "label": "DATETIME"}]}
+{"text": "t muốn đi xem tận nơi cái đầu, sáng nào trong tuần cũng đc", "intent": "book_appointment", "entities": [{"text": "cái đầu", "label": "ROOM_REF"}, {"text": "sáng nào trong tuần", "label": "DATETIME"}]}
+{"text": "Chiều mai 4h em xem phòng 5, tiện hỏi luôn cọc mấy tháng ạ?", "intent": "book_appointment", "entities": [{"text": "Chiều mai 4h", "label": "DATETIME"}, {"text": "phòng 5", "label": "ROOM_REF"}]}
+{"text": "lam on hen giup minh 9h toi nay, phong gan Hoc vien Tai chinh ay", "intent": "book_appointment", "entities": [{"text": "9h toi nay", "label": "DATETIME"}, {"text": "phong gan Hoc vien Tai chinh", "label": "ROOM_REF"}]}
+{"text": "đi xem p6 đc k a, tầm 5h30 chiều", "intent": "book_appointment", "entities": [{"text": "p6", "label": "ROOM_REF"}, {"text": "5h30 chiều", "label": "DATETIME"}]}
+{"text": "Giúp tôi sắp xếp một buổi xem phòng số 7 vào sáng thứ Bảy, khoảng 9 rưỡi.", "intent": "book_appointment", "entities": [{"text": "phòng số 7", "label": "ROOM_REF"}, {"text": "sáng thứ Bảy, khoảng 9 rưỡi", "label": "DATETIME"}]}
+{"text": "e ở xa, ngày 15 mới lên HN, hẹn xem căn 2 hôm đó đc ko ạ", "intent": "book_appointment", "entities": [{"text": "ngày 15", "label": "DATETIME"}, {"text": "căn 2", "label": "ROOM_REF"}, {"text": "hôm đó", "label": "DATETIME"}]}
+{"text": "nhan voi chu nha la mai 7h sang minh toi xem nhe", "intent": "book_appointment", "entities": [{"text": "mai 7h sang", "label": "DATETIME"}]}
+{"text": "Lúc nào xem được phòng ở Định Công vậy shop? Em rảnh từ 2h đến 5h chiều mai", "intent": "book_appointment", "entities": [{"text": "phòng ở Định Công", "label": "ROOM_REF"}, {"text": "từ 2h đến 5h chiều mai", "label": "DATETIME"}]}
+{"text": "dc thi tối thứ 4 a qua xem nha", "intent": "book_appointment", "entities": [{"text": "tối thứ 4", "label": "DATETIME"}]}
+{"text": "Cho mình hẹn lại lịch xem phòng nhé, hôm qua mình bận không qua được", "intent": "book_appointment", "entities": [{"text": "hôm qua", "label": "DATETIME"}]}
+{"text": "xem thu phong dau tien truoc, sang mai luc 10h", "intent": "book_appointment", "entities": [{"text": "phong dau tien", "label": "ROOM_REF"}, {"text": "sang mai luc 10h", "label": "DATETIME"}]}
+{"text": "Bọn em 3 đứa muốn qua xem căn ở ghép số 4 chiều nay, có người mở cửa không ạ?", "intent": "book_appointment", "entities": [{"text": "căn ở ghép số 4", "label": "ROOM_REF"}, {"text": "chiều nay", "label": "DATETIME"}]}
+{"text": "tầm 12h trưa thứ 6 qua xem có phiền chủ nhà k", "intent": "book_appointment", "entities": [{"text": "12h trưa thứ 6", "label": "DATETIME"}]}
+{"text": "Muốn đi xem ngay phòng có ban công lúc nãy, 30 phút nữa e tới được không?", "intent": "book_appointment", "entities": [{"text": "phòng có ban công lúc nãy", "label": "ROOM_REF"}, {"text": "30 phút nữa", "label": "DATETIME"}]}
+{"text": "sdt chủ nhà phòng 3 là gì để e gọi hẹn qua xem chiều nay", "intent": "book_appointment", "entities": [{"text": "phòng 3", "label": "ROOM_REF"}, {"text": "chiều nay", "label": "DATETIME"}]}
+{"text": "Đầu tuần sau mình đi xem căn chung cư mini ở Nguyễn Khánh Toàn được không?", "intent": "book_appointment", "entities": [{"text": "Đầu tuần sau", "label": "DATETIME"}, {"text": "căn chung cư mini ở Nguyễn Khánh Toàn", "label": "ROOM_REF"}]}
+{"text": "em dat lich 6h chieu nay nhe, phong 3tr5 o Me Tri", "intent": "book_appointment", "entities": [{"text": "6h chieu nay", "label": "DATETIME"}, {"text": "phong 3tr5 o Me Tri", "label": "ROOM_REF"}]}
+{"text": "Hôm nay muộn rồi, sáng sớm mai 7h a qua xem cái số 2 nhé", "intent": "book_appointment", "entities": [{"text": "sáng sớm mai 7h", "label": "DATETIME"}, {"text": "cái số 2", "label": "ROOM_REF"}]}
+{"text": "rảnh mỗi tối thôi, 8h tối mai xem p1 nha ad", "intent": "book_appointment", "entities": [{"text": "8h tối mai", "label": "DATETIME"}, {"text": "p1", "label": "ROOM_REF"}]}
+{"text": "Đổi lịch xem phòng từ thứ 7 sang chủ nhật giúp em với ạ", "intent": "book_appointment", "entities": [{"text": "thứ 7", "label": "DATETIME"}, {"text": "chủ nhật", "label": "DATETIME"}]}
+{"text": "nếu căn số 3 ổn thì chiều mai 3h e xem rồi cọc luôn", "intent": "book_appointment", "entities": [{"text": "căn số 3", "label": "ROOM_REF"}, {"text": "chiều mai 3h", "label": "DATETIME"}]}
+{"text": "xem phong", "intent": "book_appointment", "entities": []}
+{"text": "Chị muốn đi xem trực tiếp 2 phòng ở Cầu Giấy trong một buổi, sáng thứ 7 đi lần lượt được không?", "intent": "book_appointment", "entities": [{"text": "2 phòng ở Cầu Giấy", "label": "ROOM_REF"}, {"text": "sáng thứ 7", "label": "DATETIME"}]}
+{"text": "hen 4h30 chieu mai o cong toa nha phong so 6 nha shop", "intent": "book_appointment", "entities": [{"text": "4h30 chieu mai", "label": "DATETIME"}, {"text": "phong so 6", "label": "ROOM_REF"}]}
+{"text": "Qua xem được giờ nào ạ, em định chiều 20/12 qua", "intent": "book_appointment", "entities": [{"text": "chiều 20/12", "label": "DATETIME"}]}
