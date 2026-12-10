@@ -56,7 +56,7 @@ const AreasPage = () => {
   }, [selectedDistrict]);
 
   const toggle = async (row) => {
-    try { await adminApi.toggleProvince(row.id, !(row.active ?? true)); reload(); } catch (err) { notify.apiError(err); }
+    try { await adminApi.toggleProvince(row.id, !row.supported); reload(); } catch (err) { notify.apiError(err); }
   };
 
   const saveEdit = async () => {
@@ -96,8 +96,8 @@ const AreasPage = () => {
     { key: 'districtCount', label: 'Số quận/huyện', align: 'center', render: (r) => r.districtCount ?? '—' },
     { key: 'listingCount', label: 'Số tin', align: 'center', render: (r) => r.listingCount ?? 0 },
     {
-      key: 'active', label: 'Hiển thị', align: 'center', render: (r) => (
-        <Switch size="small" checked={r.active ?? true} onChange={() => toggle(r)} />
+      key: 'supported', label: 'Hiển thị', align: 'center', render: (r) => (
+        <Switch size="small" checked={r.supported === true} onChange={() => toggle(r)} />
       ),
     },
     {
@@ -182,7 +182,7 @@ const AreasPage = () => {
                     {wards.map((w) => (
                       <ListItemButton key={w.id}>
                         <ListItemText primary={w.name} />
-                        {w.active === false && <Chip size="small" label="Ẩn" />}
+                        {w.supported === false && <Chip size="small" label="Ẩn" />}
                       </ListItemButton>
                     ))}
                   </List>
