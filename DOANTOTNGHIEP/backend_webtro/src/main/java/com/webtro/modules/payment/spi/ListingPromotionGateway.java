@@ -3,6 +3,7 @@ package com.webtro.modules.payment.spi;
 import com.webtro.common.enums.ListingStatus;
 
 import java.time.Instant;
+import java.util.Optional;
 
 /**
  * Cổng (SPI) mà module {@code payment} cần từ module {@code listing} — canonical luật 4
@@ -38,6 +39,12 @@ public interface ListingPromotionGateway {
      * ném {@code ResourceNotFoundException(LISTING_NOT_FOUND)} nếu không tồn tại.
      */
     PromotableListing getForPromotion(Long listingId);
+
+    /**
+     * Tiêu đề tin để hiển thị trong lịch sử giao dịch; rỗng nếu tin đã bị xóa. Không ném lỗi: ném
+     * qua ranh giới {@code @Transactional} sẽ làm hỏng transaction của bên gọi dù đã bắt lại.
+     */
+    Optional<String> findTitle(Long listingId);
 
     /**
      * Bật cờ đẩy tin sau khi thanh toán thành công: đặt {@code is_promoted = true},

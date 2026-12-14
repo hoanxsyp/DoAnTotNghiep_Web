@@ -10,6 +10,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
+import java.util.Optional;
 
 /**
  * Adapter hiện thực {@link ListingPromotionGateway} (SPI do module {@code payment} sở hữu) —
@@ -27,6 +28,12 @@ public class ListingPromotionGatewayAdapter implements ListingPromotionGateway {
         Listing l = listingRepository.findAliveById(listingId)
                 .orElseThrow(() -> new ResourceNotFoundException(ErrorCode.LISTING_NOT_FOUND));
         return new PromotableListing(l.getId(), l.getOwnerId(), l.getTitle(), l.getStatus());
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Optional<String> findTitle(Long listingId) {
+        return listingRepository.findAliveById(listingId).map(Listing::getTitle);
     }
 
     @Override

@@ -776,14 +776,7 @@ public class PaymentServiceImpl implements PaymentService {
     }
 
     private String safeListingTitle(Long listingId) {
-        if (listingId == null) {
-            return null;
-        }
-        try {
-            return listingGateway.getForPromotion(listingId).title();
-        } catch (RuntimeException e) {
-            return null;
-        }
+        return listingId == null ? null : listingGateway.findTitle(listingId).orElse(null);
     }
 
     private String validateIdempotencyKey(String key) {

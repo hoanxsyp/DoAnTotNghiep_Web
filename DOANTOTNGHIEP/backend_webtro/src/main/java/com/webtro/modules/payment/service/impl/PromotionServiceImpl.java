@@ -394,12 +394,8 @@ public class PromotionServiceImpl implements PromotionService {
                 .map(Payment::getTransactionCode).orElse(null);
         BigDecimal amount = paymentRepository.findByIdAndDeletedAtIsNull(s.getPaymentId())
                 .map(Payment::getFinalAmount).orElse(null);
-        String listingTitle = null;
-        try {
-            listingTitle = listingGateway.getForPromotion(s.getListingId()).title();
-        } catch (RuntimeException ignored) {
-            // Tin có thể đã bị xóa mềm — bỏ qua tiêu đề.
-        }
+        // Tin có thể đã bị xóa mềm — khi đó bỏ trống tiêu đề.
+        String listingTitle = listingGateway.findTitle(s.getListingId()).orElse(null);
         return subscriptionMapper.toResponse(s, txnCode, listingTitle, packageName, badgeLabel, amount);
     }
 
