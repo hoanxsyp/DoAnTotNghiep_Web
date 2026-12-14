@@ -1281,7 +1281,7 @@ public class DemoDataInitializer implements ApplicationRunner {
                     .channel(NotificationChannel.IN_APP)
                     .title(titles[k])
                     .content(contents[k])
-                    .link("/tin/" + listing.getSlug())
+                    .link("/tin/" + listing.getId())
                     .refType("LISTING")
                     .refId(listing.getId())
                     .isRead(read)

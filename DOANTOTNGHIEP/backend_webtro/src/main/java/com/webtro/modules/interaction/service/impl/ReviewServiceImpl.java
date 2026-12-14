@@ -200,7 +200,8 @@ public class ReviewServiceImpl implements ReviewService {
         ReviewRatingRecalculator.Result rating = ratingRecalculator.recalc(scope);
 
         notificationService.notifyUser(unit.ownerId(), NotificationType.NEW_REVIEW,
-                "Đánh giá mới", "Phòng \"" + unit.name() + "\" vừa nhận đánh giá " + request.getRating() + " sao.");
+                "Đánh giá mới", "Phòng \"" + unit.name() + "\" vừa nhận đánh giá " + request.getRating() + " sao.",
+                "/quan-ly/phong/" + unitId, null);
 
         return withRating(single(review, userGateway.findBrief(userId).orElse(null), userId, unit), rating);
     }

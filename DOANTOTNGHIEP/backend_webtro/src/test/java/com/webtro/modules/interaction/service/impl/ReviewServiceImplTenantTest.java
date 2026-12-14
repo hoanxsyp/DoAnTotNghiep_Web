@@ -53,6 +53,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.ArgumentMatchers.isNull;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -158,7 +159,8 @@ class ReviewServiceImplTenantTest {
         assertEquals("Phòng sạch sẽ, chủ nhà thân thiện", response.getContent());
         assertEquals(new BigDecimal("4.00"), response.getListingAverageRating());
         verify(ratingRecalculator).recalc(scope);
-        verify(notificationService).notifyUser(eq(LANDLORD_ID), eq(NotificationType.NEW_REVIEW), anyString(), anyString());
+        verify(notificationService).notifyUser(eq(LANDLORD_ID), eq(NotificationType.NEW_REVIEW), anyString(), anyString(),
+                eq("/quan-ly/phong/" + UNIT_ID), isNull());
     }
 
     @Test

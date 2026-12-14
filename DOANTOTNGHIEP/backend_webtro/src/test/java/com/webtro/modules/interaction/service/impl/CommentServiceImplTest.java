@@ -51,6 +51,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.ArgumentMatchers.isNull;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -131,7 +132,8 @@ class CommentServiceImplTest {
         assertEquals(false, saved.getValue().getIsOwnerReply());
         assertEquals(true, response.getEditable());
         verify(listingGateway).setCommentCount(LISTING_ID, 4);
-        verify(notificationService).notifyUser(eq(OWNER_ID), eq(NotificationType.NEW_COMMENT), anyString(), anyString());
+        verify(notificationService).notifyUser(eq(OWNER_ID), eq(NotificationType.NEW_COMMENT), anyString(), anyString(),
+                eq("/tin/" + LISTING_ID), isNull());
     }
 
     @Test
@@ -189,7 +191,7 @@ class CommentServiceImplTest {
         var response = service.createComment(LISTING_ID, create("hơi xxx đấy", null), TENANT_ID);
 
         assertEquals(CommentStatus.PENDING.name(), response.getStatus());
-        verify(notificationService, never()).notifyUser(any(), any(), anyString(), anyString());
+        verify(notificationService, never()).notifyUser(any(), any(), anyString(), anyString(), any(), any());
     }
 
     @Test
@@ -199,7 +201,7 @@ class CommentServiceImplTest {
 
         service.createComment(LISTING_ID, create("Mình bổ sung thông tin", null), TENANT_ID);
 
-        verify(notificationService, never()).notifyUser(any(), any(), anyString(), anyString());
+        verify(notificationService, never()).notifyUser(any(), any(), anyString(), anyString(), any(), any());
     }
 
     // ================================================================== trả lời

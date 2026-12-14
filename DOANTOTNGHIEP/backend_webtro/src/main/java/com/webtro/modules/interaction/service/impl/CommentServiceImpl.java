@@ -148,7 +148,8 @@ public class CommentServiceImpl implements CommentService {
         // Thông báo chủ trọ (IN_APP) khi bình luận hiển thị và không phải tự bình luận.
         if (status == CommentStatus.VISIBLE && !userId.equals(listing.ownerId())) {
             notificationService.notifyUser(listing.ownerId(), NotificationType.NEW_COMMENT,
-                    "Bình luận mới", "Tin \"" + listing.title() + "\" vừa có bình luận mới.");
+                    "Bình luận mới", "Tin \"" + listing.title() + "\" vừa có bình luận mới.",
+                    "/tin/" + listingId, null);
         }
 
         UserGateway.UserBrief author = userGateway.findBrief(userId).orElse(null);

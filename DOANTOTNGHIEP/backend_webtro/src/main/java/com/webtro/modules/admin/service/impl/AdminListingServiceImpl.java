@@ -211,7 +211,8 @@ public class AdminListingServiceImpl implements AdminListingService {
                 id, listing.getTitle(), previous.name(), newStatus.name(), request.getNote());
 
         notificationService.notifyUser(listing.getOwnerId(), NotificationType.LISTING_APPROVED,
-                "Tin đăng của bạn đã được duyệt", "Tin \"" + listing.getTitle() + "\" đã hiển thị công khai.");
+                "Tin đăng của bạn đã được duyệt", "Tin \"" + listing.getTitle() + "\" đã hiển thị công khai.",
+                "/tin/" + id, null);
         eventPublisher.publishEvent(new ListingApprovedEvent(id, listing.getOwnerId()));
 
         return AdminListingActionResponse.builder()
@@ -244,7 +245,8 @@ public class AdminListingServiceImpl implements AdminListingService {
                 id, listing.getTitle(), previous.name(), newStatus.name(), reason);
 
         notificationService.notifyUser(listing.getOwnerId(), NotificationType.LISTING_REJECTED,
-                "Tin đăng của bạn bị từ chối", "Lý do: " + reason);
+                "Tin đăng của bạn bị từ chối", "Lý do: " + reason,
+                "/quan-ly/tin-dang/" + id + "/sua", null);
 
         return AdminListingActionResponse.builder()
                 .id(id).status(newStatus.name()).previousStatus(previous.name())
@@ -286,7 +288,8 @@ public class AdminListingServiceImpl implements AdminListingService {
         boolean notified = false;
         if (!Boolean.FALSE.equals(request.getNotifyOwner())) {
             notificationService.notifyUser(listing.getOwnerId(), NotificationType.LISTING_LOCKED,
-                    "Tin đăng của bạn đã bị khóa", "Lý do: " + reason);
+                    "Tin đăng của bạn đã bị khóa", "Lý do: " + reason,
+                    "/quan-ly/tin-dang?status=LOCKED", null);
             notified = true;
         }
 
@@ -317,7 +320,8 @@ public class AdminListingServiceImpl implements AdminListingService {
 
         notificationService.notifyUser(listing.getOwnerId(), NotificationType.LISTING_LOCKED,
                 "Tin đăng của bạn đã được mở khóa",
-                "Tin đang ở trạng thái ẩn, bạn cần tự bật lại sau khi chỉnh sửa.");
+                "Tin đang ở trạng thái ẩn, bạn cần tự bật lại sau khi chỉnh sửa.",
+                "/quan-ly/tin-dang?status=HIDDEN", null);
 
         return AdminListingActionResponse.builder()
                 .id(id).status(newStatus.name()).previousStatus(previous.name())
@@ -343,7 +347,8 @@ public class AdminListingServiceImpl implements AdminListingService {
                 id, listing.getTitle(), previous.name(), newStatus.name(), cleaned);
 
         notificationService.notifyUser(listing.getOwnerId(), NotificationType.LISTING_HIDDEN,
-                "Tin đăng của bạn đã bị ẩn", "Lý do: " + cleaned);
+                "Tin đăng của bạn đã bị ẩn", "Lý do: " + cleaned,
+                "/quan-ly/tin-dang?status=HIDDEN", null);
 
         return AdminListingActionResponse.builder()
                 .id(id).status(newStatus.name()).previousStatus(previous.name())
@@ -379,7 +384,8 @@ public class AdminListingServiceImpl implements AdminListingService {
 
         notificationService.notifyUser(listing.getOwnerId(), NotificationType.LISTING_APPROVED,
                 "Tin đăng của bạn đã được hiển thị lại",
-                "Tin \"" + listing.getTitle() + "\" đã được kiểm duyệt viên bỏ ẩn và hiển thị công khai.");
+                "Tin \"" + listing.getTitle() + "\" đã được kiểm duyệt viên bỏ ẩn và hiển thị công khai.",
+                "/tin/" + id, null);
 
         return AdminListingActionResponse.builder()
                 .id(id).status(newStatus.name()).previousStatus(previous.name())
@@ -451,7 +457,8 @@ public class AdminListingServiceImpl implements AdminListingService {
 
         notificationService.notifyUser(listing.getOwnerId(), NotificationType.VIOLATION_WARNING,
                 "Yêu cầu chỉnh sửa tin đăng",
-                "Tin \"" + listing.getTitle() + "\" cần được chỉnh sửa. Nội dung: " + cleaned);
+                "Tin \"" + listing.getTitle() + "\" cần được chỉnh sửa. Nội dung: " + cleaned,
+                "/quan-ly/tin-dang/" + id + "/sua", null);
 
         return AdminListingActionResponse.builder()
                 .id(id).status(current.name()).previousStatus(current.name())

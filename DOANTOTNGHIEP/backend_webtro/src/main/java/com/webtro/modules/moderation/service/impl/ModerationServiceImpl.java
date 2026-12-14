@@ -250,7 +250,7 @@ public class ModerationServiceImpl implements ModerationService {
             notificationService.notifyModerators(NotificationType.REPORT_THRESHOLD,
                     "Tin bị báo cáo vượt ngưỡng",
                     reason + " — tin #" + targetId + " đã được gắn cờ cần kiểm tra.",
-                    "/admin/reports/target/LISTING/" + targetId);
+                    "/admin/bao-cao");
         }
     }
 
@@ -910,7 +910,7 @@ public class ModerationServiceImpl implements ModerationService {
         boolean accountLockSuggested = locked60 >= systemConfig.getInt(ConfigKey.MOD_THRESHOLD_LOCKED_LISTING_COUNT);
 
         notificationService.notifyUser(request.getUserId(), NotificationType.VIOLATION_WARNING,
-                "Bạn nhận được một cảnh báo vi phạm", message, "/tai-khoan/thong-bao", null);
+                "Bạn nhận được một cảnh báo vi phạm", message, warningUrl(request.getRelatedListingId()), null);
 
         String issuerName = userGateway.findRef(issuerId).map(UserModerationGateway.UserRef::fullName).orElse(null);
         return WarningResponse.builder()
@@ -1001,6 +1001,11 @@ public class ModerationServiceImpl implements ModerationService {
     //  Thực thi kết luận trên đối tượng (dùng chung 4.16.4 + 4.16.8)
     // ==================================================================
 
+    /** Cảnh báo về một tin thì mở tin đó; cảnh báo chung về tài khoản thì không có trang riêng. */
+    private static String warningUrl(Long listingId) {
+        return listingId == null ? "/tai-khoan/thong-bao" : "/tin/" + listingId;
+    }
+
     private record TargetOutcome(ResolveReportResponse.TargetAction targetAction, Long moderationActionId,
                                  boolean warningIssued, Long warningId) {
     }
@@ -1057,7 +1062,7 @@ public class ModerationServiceImpl implements ModerationService {
             warningIssued = true;
             warningId = w.getId();
             notificationService.notifyUser(ownerId, NotificationType.VIOLATION_WARNING,
-                    "Bạn nhận được một cảnh báo vi phạm", warningMessage, "/tai-khoan/thong-bao", null);
+                    "Bạn nhận được một cảnh báo vi phạm", warningMessage, warningUrl(listingId), null);
         }
         return new TargetOutcome(targetAction, action.getId(), warningIssued, warningId);
     }

@@ -61,7 +61,8 @@ const MyListingsPage = () => {
   const [size, setSize] = useState(10);
   const [total, setTotal] = useState(0);
   const [statusCounts, setStatusCounts] = useState({});
-  const [status, setStatus] = useState(searchParams.get('status') || '');
+  // Lấy thẳng từ URL để bấm thông báo khi đang đứng ở trang này vẫn đổi bộ lọc.
+  const status = searchParams.get('status') || '';
   const expiringWithinDays = Number(searchParams.get('expiringWithinDays')) || null;
   const [keyword, setKeyword] = useState('');
   const [search, setSearch] = useState('');
@@ -89,10 +90,10 @@ const MyListingsPage = () => {
     }
   }, [page, size, status, search, expiringWithinDays]);
 
+  useEffect(() => { setPage(0); }, [status]);
   useEffect(() => { load(); }, [load]);
 
   const changeStatus = (val) => {
-    setStatus(val);
     setPage(0);
     const next = new URLSearchParams(searchParams);
     if (val) next.set('status', val); else next.delete('status');
