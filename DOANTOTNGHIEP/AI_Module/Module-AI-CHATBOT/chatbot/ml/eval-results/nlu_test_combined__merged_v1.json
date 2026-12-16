@@ -1,0 +1,1073 @@
+{
+  "dataset": "nlu_test_combined.jsonl",
+  "dataset_sha256": "4428af382f02cbbe3e58bf6bec47233d0c4364d26c58ba65f174830878c68e56",
+  "models": {
+    "intent": "ml/cmp-runs/merged-v1/phobert/intent",
+    "ner": "ml/cmp-runs/merged-v1/phobert/ner"
+  },
+  "intent": {
+    "sentences": 278,
+    "correct": 241,
+    "accuracy": 0.8669064748201439,
+    "macro_f1": 0.8554652657631426,
+    "labels": {
+      "book_appointment": {
+        "precision": 0.9622641509433962,
+        "recall": 0.9444444444444444,
+        "f1-score": 0.9532710280373832,
+        "support": 54.0
+      },
+      "compare_rooms": {
+        "precision": 0.8103448275862069,
+        "recall": 0.8703703703703703,
+        "f1-score": 0.8392857142857143,
+        "support": 54.0
+      },
+      "out_of_scope": {
+        "precision": 0.9,
+        "recall": 0.9,
+        "f1-score": 0.9,
+        "support": 10.0
+      },
+      "refine_search": {
+        "precision": 0.9117647058823529,
+        "recall": 0.5740740740740741,
+        "f1-score": 0.7045454545454546,
+        "support": 54.0
+      },
+      "room_detail": {
+        "precision": 0.6458333333333334,
+        "recall": 0.9117647058823529,
+        "f1-score": 0.7560975609756098,
+        "support": 34.0
+      },
+      "search_room": {
+        "precision": 0.96,
+        "recall": 1.0,
+        "f1-score": 0.9795918367346939,
+        "support": 72.0
+      }
+    },
+    "confusion_labels": [
+      "book_appointment",
+      "compare_rooms",
+      "out_of_scope",
+      "refine_search",
+      "room_detail",
+      "search_room"
+    ],
+    "confusion_matrix": [
+      [
+        51,
+        1,
+        1,
+        0,
+        1,
+        0
+      ],
+      [
+        0,
+        47,
+        0,
+        1,
+        5,
+        1
+      ],
+      [
+        0,
+        0,
+        9,
+        0,
+        1,
+        0
+      ],
+      [
+        1,
+        10,
+        0,
+        31,
+        10,
+        2
+      ],
+      [
+        1,
+        0,
+        0,
+        2,
+        31,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        72
+      ]
+    ],
+    "multi_intent": {
+      "sentences": 0,
+      "at_least_one_correct": 0
+    }
+  },
+  "ner": {
+    "sentences": 278,
+    "exact_sentences": 179,
+    "strict_span": {
+      "tp": 556,
+      "fp": 111,
+      "fn": 85,
+      "support": 641,
+      "precision": 0.8335832083958021,
+      "recall": 0.8673946957878315,
+      "f1": 0.8501529051987767
+    },
+    "labels": {
+      "AREA_MIN": {
+        "tp": 2,
+        "fp": 2,
+        "fn": 0,
+        "support": 2,
+        "precision": 0.5,
+        "recall": 1.0,
+        "f1": 0.6666666666666666
+      },
+      "DATETIME": {
+        "tp": 62,
+        "fp": 23,
+        "fn": 18,
+        "support": 80,
+        "precision": 0.7294117647058823,
+        "recall": 0.775,
+        "f1": 0.7515151515151515
+      },
+      "LOCATION": {
+        "tp": 111,
+        "fp": 17,
+        "fn": 9,
+        "support": 120,
+        "precision": 0.8671875,
+        "recall": 0.925,
+        "f1": 0.8951612903225806
+      },
+      "POI": {
+        "tp": 33,
+        "fp": 9,
+        "fn": 2,
+        "support": 35,
+        "precision": 0.7857142857142857,
+        "recall": 0.9428571428571428,
+        "f1": 0.8571428571428571
+      },
+      "PRICE_MAX": {
+        "tp": 73,
+        "fp": 8,
+        "fn": 3,
+        "support": 76,
+        "precision": 0.9012345679012346,
+        "recall": 0.9605263157894737,
+        "f1": 0.9299363057324841
+      },
+      "PRICE_MIN": {
+        "tp": 1,
+        "fp": 1,
+        "fn": 0,
+        "support": 1,
+        "precision": 0.5,
+        "recall": 1.0,
+        "f1": 0.6666666666666666
+      },
+      "RADIUS": {
+        "tp": 6,
+        "fp": 2,
+        "fn": 0,
+        "support": 6,
+        "precision": 0.75,
+        "recall": 1.0,
+        "f1": 0.8571428571428571
+      },
+      "ROOM_REF": {
+        "tp": 98,
+        "fp": 17,
+        "fn": 30,
+        "support": 128,
+        "precision": 0.8521739130434782,
+        "recall": 0.765625,
+        "f1": 0.8065843621399177
+      },
+      "ROOM_TYPE": {
+        "tp": 90,
+        "fp": 14,
+        "fn": 6,
+        "support": 96,
+        "precision": 0.8653846153846154,
+        "recall": 0.9375,
+        "f1": 0.9
+      },
+      "UTILITY": {
+        "tp": 80,
+        "fp": 18,
+        "fn": 17,
+        "support": 97,
+        "precision": 0.8163265306122449,
+        "recall": 0.8247422680412371,
+        "f1": 0.8205128205128205
+      }
+    }
+  },
+  "by_source": {
+    "fb_real": {
+      "intent": {
+        "sentences": 100,
+        "correct": 97,
+        "accuracy": 0.97,
+        "macro_f1": 0.4817215021601861,
+        "labels": {
+          "book_appointment": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1-score": 0.0,
+            "support": 0.0
+          },
+          "compare_rooms": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1-score": 0.0,
+            "support": 0.0
+          },
+          "out_of_scope": {
+            "precision": 1.0,
+            "recall": 0.8888888888888888,
+            "f1-score": 0.9411764705882353,
+            "support": 9.0
+          },
+          "refine_search": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1-score": 0.0,
+            "support": 0.0
+          },
+          "room_detail": {
+            "precision": 0.9655172413793104,
+            "recall": 0.9333333333333333,
+            "f1-score": 0.9491525423728814,
+            "support": 30.0
+          },
+          "search_room": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1-score": 1.0,
+            "support": 61.0
+          }
+        },
+        "confusion_labels": [
+          "book_appointment",
+          "compare_rooms",
+          "out_of_scope",
+          "refine_search",
+          "room_detail",
+          "search_room"
+        ],
+        "confusion_matrix": [
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            8,
+            0,
+            1,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            1,
+            0,
+            0,
+            1,
+            28,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            61
+          ]
+        ],
+        "multi_intent": {
+          "sentences": 0,
+          "at_least_one_correct": 0
+        }
+      },
+      "ner": {
+        "sentences": 100,
+        "exact_sentences": 68,
+        "strict_span": {
+          "tp": 284,
+          "fp": 41,
+          "fn": 21,
+          "support": 305,
+          "precision": 0.8738461538461538,
+          "recall": 0.9311475409836065,
+          "f1": 0.9015873015873016
+        },
+        "labels": {
+          "AREA_MIN": {
+            "tp": 0,
+            "fp": 1,
+            "fn": 0,
+            "support": 0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "DATETIME": {
+            "tp": 10,
+            "fp": 4,
+            "fn": 2,
+            "support": 12,
+            "precision": 0.7142857142857143,
+            "recall": 0.8333333333333334,
+            "f1": 0.7692307692307693
+          },
+          "LOCATION": {
+            "tp": 79,
+            "fp": 5,
+            "fn": 8,
+            "support": 87,
+            "precision": 0.9404761904761905,
+            "recall": 0.9080459770114943,
+            "f1": 0.9239766081871345
+          },
+          "POI": {
+            "tp": 18,
+            "fp": 8,
+            "fn": 1,
+            "support": 19,
+            "precision": 0.6923076923076923,
+            "recall": 0.9473684210526315,
+            "f1": 0.8
+          },
+          "PRICE_MAX": {
+            "tp": 54,
+            "fp": 1,
+            "fn": 1,
+            "support": 55,
+            "precision": 0.9818181818181818,
+            "recall": 0.9818181818181818,
+            "f1": 0.9818181818181818
+          },
+          "PRICE_MIN": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 0,
+            "support": 0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "RADIUS": {
+            "tp": 3,
+            "fp": 0,
+            "fn": 0,
+            "support": 3,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "ROOM_REF": {
+            "tp": 1,
+            "fp": 2,
+            "fn": 1,
+            "support": 2,
+            "precision": 0.3333333333333333,
+            "recall": 0.5,
+            "f1": 0.4
+          },
+          "ROOM_TYPE": {
+            "tp": 69,
+            "fp": 9,
+            "fn": 0,
+            "support": 69,
+            "precision": 0.8846153846153846,
+            "recall": 1.0,
+            "f1": 0.9387755102040817
+          },
+          "UTILITY": {
+            "tp": 50,
+            "fp": 11,
+            "fn": 8,
+            "support": 58,
+            "precision": 0.819672131147541,
+            "recall": 0.8620689655172413,
+            "f1": 0.8403361344537815
+          }
+        }
+      }
+    },
+    "gold": {
+      "intent": {
+        "sentences": 28,
+        "correct": 24,
+        "accuracy": 0.8571428571428571,
+        "macro_f1": 0.7996031746031745,
+        "labels": {
+          "book_appointment": {
+            "precision": 0.75,
+            "recall": 0.75,
+            "f1-score": 0.75,
+            "support": 4.0
+          },
+          "compare_rooms": {
+            "precision": 1.0,
+            "recall": 0.75,
+            "f1-score": 0.8571428571428571,
+            "support": 4.0
+          },
+          "out_of_scope": {
+            "precision": 0.5,
+            "recall": 1.0,
+            "f1-score": 0.6666666666666666,
+            "support": 1.0
+          },
+          "refine_search": {
+            "precision": 0.6,
+            "recall": 0.75,
+            "f1-score": 0.6666666666666666,
+            "support": 4.0
+          },
+          "room_detail": {
+            "precision": 1.0,
+            "recall": 0.75,
+            "f1-score": 0.8571428571428571,
+            "support": 4.0
+          },
+          "search_room": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1-score": 1.0,
+            "support": 11.0
+          }
+        },
+        "confusion_labels": [
+          "book_appointment",
+          "compare_rooms",
+          "out_of_scope",
+          "refine_search",
+          "room_detail",
+          "search_room"
+        ],
+        "confusion_matrix": [
+          [
+            3,
+            0,
+            1,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            3,
+            0,
+            1,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            1,
+            0,
+            0,
+            0
+          ],
+          [
+            1,
+            0,
+            0,
+            3,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            1,
+            3,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            11
+          ]
+        ],
+        "multi_intent": {
+          "sentences": 0,
+          "at_least_one_correct": 0
+        }
+      },
+      "ner": {
+        "sentences": 28,
+        "exact_sentences": 18,
+        "strict_span": {
+          "tp": 63,
+          "fp": 9,
+          "fn": 6,
+          "support": 69,
+          "precision": 0.875,
+          "recall": 0.9130434782608695,
+          "f1": 0.8936170212765957
+        },
+        "labels": {
+          "AREA_MIN": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 0,
+            "support": 0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "DATETIME": {
+            "tp": 10,
+            "fp": 3,
+            "fn": 3,
+            "support": 13,
+            "precision": 0.7692307692307693,
+            "recall": 0.7692307692307693,
+            "f1": 0.7692307692307693
+          },
+          "LOCATION": {
+            "tp": 17,
+            "fp": 0,
+            "fn": 0,
+            "support": 17,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "POI": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 0,
+            "support": 1,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "PRICE_MAX": {
+            "tp": 10,
+            "fp": 1,
+            "fn": 0,
+            "support": 10,
+            "precision": 0.9090909090909091,
+            "recall": 1.0,
+            "f1": 0.9523809523809523
+          },
+          "PRICE_MIN": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 0,
+            "support": 0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "RADIUS": {
+            "tp": 1,
+            "fp": 1,
+            "fn": 0,
+            "support": 1,
+            "precision": 0.5,
+            "recall": 1.0,
+            "f1": 0.6666666666666666
+          },
+          "ROOM_REF": {
+            "tp": 5,
+            "fp": 1,
+            "fn": 0,
+            "support": 5,
+            "precision": 0.8333333333333334,
+            "recall": 1.0,
+            "f1": 0.9090909090909091
+          },
+          "ROOM_TYPE": {
+            "tp": 12,
+            "fp": 1,
+            "fn": 0,
+            "support": 12,
+            "precision": 0.9230769230769231,
+            "recall": 1.0,
+            "f1": 0.96
+          },
+          "UTILITY": {
+            "tp": 7,
+            "fp": 2,
+            "fn": 3,
+            "support": 10,
+            "precision": 0.7777777777777778,
+            "recall": 0.7,
+            "f1": 0.7368421052631579
+          }
+        }
+      }
+    },
+    "llm": {
+      "intent": {
+        "sentences": 150,
+        "correct": 120,
+        "accuracy": 0.8,
+        "macro_f1": 0.4226059654631083,
+        "labels": {
+          "book_appointment": {
+            "precision": 1.0,
+            "recall": 0.96,
+            "f1-score": 0.9795918367346939,
+            "support": 50.0
+          },
+          "compare_rooms": {
+            "precision": 0.8,
+            "recall": 0.88,
+            "f1-score": 0.8380952380952381,
+            "support": 50.0
+          },
+          "out_of_scope": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1-score": 0.0,
+            "support": 0.0
+          },
+          "refine_search": {
+            "precision": 1.0,
+            "recall": 0.56,
+            "f1-score": 0.717948717948718,
+            "support": 50.0
+          },
+          "room_detail": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1-score": 0.0,
+            "support": 0.0
+          },
+          "search_room": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1-score": 0.0,
+            "support": 0.0
+          }
+        },
+        "confusion_labels": [
+          "book_appointment",
+          "compare_rooms",
+          "out_of_scope",
+          "refine_search",
+          "room_detail",
+          "search_room"
+        ],
+        "confusion_matrix": [
+          [
+            48,
+            1,
+            0,
+            0,
+            1,
+            0
+          ],
+          [
+            0,
+            44,
+            0,
+            0,
+            5,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            10,
+            0,
+            28,
+            10,
+            2
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        "multi_intent": {
+          "sentences": 0,
+          "at_least_one_correct": 0
+        }
+      },
+      "ner": {
+        "sentences": 150,
+        "exact_sentences": 93,
+        "strict_span": {
+          "tp": 209,
+          "fp": 61,
+          "fn": 58,
+          "support": 267,
+          "precision": 0.774074074074074,
+          "recall": 0.7827715355805244,
+          "f1": 0.7783985102420856
+        },
+        "labels": {
+          "AREA_MIN": {
+            "tp": 2,
+            "fp": 1,
+            "fn": 0,
+            "support": 2,
+            "precision": 0.6666666666666666,
+            "recall": 1.0,
+            "f1": 0.8
+          },
+          "DATETIME": {
+            "tp": 42,
+            "fp": 16,
+            "fn": 13,
+            "support": 55,
+            "precision": 0.7241379310344828,
+            "recall": 0.7636363636363637,
+            "f1": 0.7433628318584071
+          },
+          "LOCATION": {
+            "tp": 15,
+            "fp": 12,
+            "fn": 1,
+            "support": 16,
+            "precision": 0.5555555555555556,
+            "recall": 0.9375,
+            "f1": 0.6976744186046512
+          },
+          "POI": {
+            "tp": 14,
+            "fp": 1,
+            "fn": 1,
+            "support": 15,
+            "precision": 0.9333333333333333,
+            "recall": 0.9333333333333333,
+            "f1": 0.9333333333333333
+          },
+          "PRICE_MAX": {
+            "tp": 9,
+            "fp": 6,
+            "fn": 2,
+            "support": 11,
+            "precision": 0.6,
+            "recall": 0.8181818181818182,
+            "f1": 0.6923076923076923
+          },
+          "PRICE_MIN": {
+            "tp": 1,
+            "fp": 1,
+            "fn": 0,
+            "support": 1,
+            "precision": 0.5,
+            "recall": 1.0,
+            "f1": 0.6666666666666666
+          },
+          "RADIUS": {
+            "tp": 2,
+            "fp": 1,
+            "fn": 0,
+            "support": 2,
+            "precision": 0.6666666666666666,
+            "recall": 1.0,
+            "f1": 0.8
+          },
+          "ROOM_REF": {
+            "tp": 92,
+            "fp": 14,
+            "fn": 29,
+            "support": 121,
+            "precision": 0.8679245283018868,
+            "recall": 0.7603305785123967,
+            "f1": 0.8105726872246696
+          },
+          "ROOM_TYPE": {
+            "tp": 9,
+            "fp": 4,
+            "fn": 6,
+            "support": 15,
+            "precision": 0.6923076923076923,
+            "recall": 0.6,
+            "f1": 0.6428571428571429
+          },
+          "UTILITY": {
+            "tp": 23,
+            "fp": 5,
+            "fn": 6,
+            "support": 29,
+            "precision": 0.8214285714285714,
+            "recall": 0.7931034482758621,
+            "f1": 0.8070175438596491
+          }
+        }
+      }
+    },
+    "real": {
+      "intent": {
+        "sentences": 128,
+        "correct": 121,
+        "accuracy": 0.9453125,
+        "macro_f1": 0.8272005772005772,
+        "labels": {
+          "book_appointment": {
+            "precision": 0.6,
+            "recall": 0.75,
+            "f1-score": 0.6666666666666666,
+            "support": 4.0
+          },
+          "compare_rooms": {
+            "precision": 1.0,
+            "recall": 0.75,
+            "f1-score": 0.8571428571428571,
+            "support": 4.0
+          },
+          "out_of_scope": {
+            "precision": 0.9,
+            "recall": 0.9,
+            "f1-score": 0.9,
+            "support": 10.0
+          },
+          "refine_search": {
+            "precision": 0.5,
+            "recall": 0.75,
+            "f1-score": 0.6,
+            "support": 4.0
+          },
+          "room_detail": {
+            "precision": 0.96875,
+            "recall": 0.9117647058823529,
+            "f1-score": 0.9393939393939394,
+            "support": 34.0
+          },
+          "search_room": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1-score": 1.0,
+            "support": 72.0
+          }
+        },
+        "confusion_labels": [
+          "book_appointment",
+          "compare_rooms",
+          "out_of_scope",
+          "refine_search",
+          "room_detail",
+          "search_room"
+        ],
+        "confusion_matrix": [
+          [
+            3,
+            0,
+            1,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            3,
+            0,
+            1,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            9,
+            0,
+            1,
+            0
+          ],
+          [
+            1,
+            0,
+            0,
+            3,
+            0,
+            0
+          ],
+          [
+            1,
+            0,
+            0,
+            2,
+            31,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            72
+          ]
+        ],
+        "multi_intent": {
+          "sentences": 0,
+          "at_least_one_correct": 0
+        }
+      },
+      "ner": {
+        "sentences": 128,
+        "exact_sentences": 86,
+        "strict_span": {
+          "tp": 347,
+          "fp": 50,
+          "fn": 27,
+          "support": 374,
+          "precision": 0.8740554156171285,
+          "recall": 0.9278074866310161,
+          "f1": 0.9001297016861219
+        },
+        "labels": {
+          "AREA_MIN": {
+            "tp": 0,
+            "fp": 1,
+            "fn": 0,
+            "support": 0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "DATETIME": {
+            "tp": 20,
+            "fp": 7,
+            "fn": 5,
+            "support": 25,
+            "precision": 0.7407407407407407,
+            "recall": 0.8,
+            "f1": 0.7692307692307693
+          },
+          "LOCATION": {
+            "tp": 96,
+            "fp": 5,
+            "fn": 8,
+            "support": 104,
+            "precision": 0.9504950495049505,
+            "recall": 0.9230769230769231,
+            "f1": 0.9365853658536586
+          },
+          "POI": {
+            "tp": 19,
+            "fp": 8,
+            "fn": 1,
+            "support": 20,
+            "precision": 0.7037037037037037,
+            "recall": 0.95,
+            "f1": 0.8085106382978723
+          },
+          "PRICE_MAX": {
+            "tp": 64,
+            "fp": 2,
+            "fn": 1,
+            "support": 65,
+            "precision": 0.9696969696969697,
+            "recall": 0.9846153846153847,
+            "f1": 0.9770992366412213
+          },
+          "PRICE_MIN": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 0,
+            "support": 0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "RADIUS": {
+            "tp": 4,
+            "fp": 1,
+            "fn": 0,
+            "support": 4,
+            "precision": 0.8,
+            "recall": 1.0,
+            "f1": 0.8888888888888888
+          },
+          "ROOM_REF": {
+            "tp": 6,
+            "fp": 3,
+            "fn": 1,
+            "support": 7,
+            "precision": 0.6666666666666666,
+            "recall": 0.8571428571428571,
+            "f1": 0.75
+          },
+          "ROOM_TYPE": {
+            "tp": 81,
+            "fp": 10,
+            "fn": 0,
+            "support": 81,
+            "precision": 0.8901098901098901,
+            "recall": 1.0,
+            "f1": 0.9418604651162791
+          },
+          "UTILITY": {
+            "tp": 57,
+            "fp": 13,
+            "fn": 11,
+            "support": 68,
+            "precision": 0.8142857142857143,
+            "recall": 0.8382352941176471,
+            "f1": 0.8260869565217391
+          }
+        }
+      }
+    }
+  }
+}
