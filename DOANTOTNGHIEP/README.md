@@ -64,6 +64,32 @@ Sau khi các container báo `healthy`:
 | MySQL | `localhost:3307` |
 | Redis | `localhost:6380` |
 
+### Gửi OTP đến hộp thư thật
+
+Mặc định, WebTro gửi email vào MailHog. Để dùng SMTP bên ngoài, cập nhật các biến
+sau trong file `.env` của bạn. Ví dụ dùng Gmail với cổng STARTTLS 587.
+
+```dotenv
+MAIL_ENABLED=true
+MAIL_HOST=smtp.gmail.com
+MAIL_PORT=587
+MAIL_USERNAME=your-sender@gmail.com
+MAIL_PASSWORD=
+MAIL_SMTP_AUTH=true
+MAIL_SMTP_STARTTLS=true
+MAIL_FROM_ADDRESS=your-sender@gmail.com
+```
+
+Với Gmail, bật xác minh hai bước và tạo [mật khẩu ứng dụng](https://support.google.com/accounts/answer/185833).
+Điền mật khẩu ứng dụng vào `MAIL_PASSWORD` trong file `.env` riêng. Nếu giá trị có ký tự
+`$`, đặt giá trị trong dấu nháy đơn để Compose đọc nguyên văn. Git bỏ qua `.env`.
+Để trống thông tin đăng nhập trong `.env.example` khi chia sẻ dự án.
+
+Chạy `docker compose up -d --build backend` để áp dụng. Sau đó đăng ký bằng địa chỉ
+email của bạn hoặc bấm gửi lại mã từ tài khoản đang chờ xác thực. Cấu hình SMTP
+được dùng cho các email OTP, đặt lại mật khẩu và thông báo. Đặt
+`FRONTEND_BASE_URL` thành URL mà người nhận truy cập được nếu họ xác thực qua liên kết.
+
 Dừng: `docker compose down` — Xóa sạch cả dữ liệu: `docker compose down -v`
 
 > **Cấu hình database theo ý bạn:** sửa `DB_HOST`, `DB_NAME`, `DB_USERNAME`, `DB_PASSWORD`

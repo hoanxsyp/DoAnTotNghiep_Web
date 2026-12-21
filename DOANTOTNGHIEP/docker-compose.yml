@@ -126,11 +126,13 @@ services:
       REDIS_PORT:     6379
       REDIS_PASSWORD: ${REDIS_PASSWORD}
 
-      # --- Mail (MailHog khong can auth) ---
-      MAIL_HOST:          mailhog
-      MAIL_PORT:          1025
-      MAIL_SMTP_AUTH:     "false"
-      MAIL_SMTP_STARTTLS: "false"
+      # --- Mail (MailHog mac dinh, SMTP tuy chinh qua .env) ---
+      MAIL_HOST:          ${MAIL_HOST:-mailhog}
+      MAIL_PORT:          ${MAIL_PORT:-1025}
+      MAIL_USERNAME:      ${MAIL_USERNAME:-}
+      MAIL_PASSWORD:      ${MAIL_PASSWORD:-}
+      MAIL_SMTP_AUTH:     ${MAIL_SMTP_AUTH:-false}
+      MAIL_SMTP_STARTTLS: ${MAIL_SMTP_STARTTLS:-false}
       MAIL_ENABLED:       ${MAIL_ENABLED:-true}
       MAIL_FROM_ADDRESS:  ${MAIL_FROM_ADDRESS:-no-reply@webtro.local}
       MAIL_FROM_NAME:     ${MAIL_FROM_NAME:-Webtro}
