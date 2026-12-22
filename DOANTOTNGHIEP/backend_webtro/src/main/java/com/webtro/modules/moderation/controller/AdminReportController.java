@@ -87,7 +87,8 @@ public class AdminReportController {
             @RequestParam(required = false, defaultValue = "NONE") ReportGroupBy groupBy,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) Instant from,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) Instant to,
-            @PageableDefault(size = 20, sort = "createdAt") Pageable pageable) {
+            @PageableDefault(size = 20, sort = "createdAt",
+                    direction = org.springframework.data.domain.Sort.Direction.DESC) Pageable pageable) {
 
         Instant effectiveTo = to != null ? to : Instant.now();
         if (from != null && Duration.between(from, effectiveTo).toDays() > MAX_RANGE_DAYS) {

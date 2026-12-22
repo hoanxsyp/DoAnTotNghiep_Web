@@ -55,7 +55,8 @@ public class AdminBannedKeywordController {
             @RequestParam(required = false) List<BannedKeywordSeverity> severity,
             @RequestParam(required = false) List<BannedKeywordScope> scope,
             @RequestParam(required = false, defaultValue = "false") boolean activeOnly,
-            @PageableDefault(size = 20, sort = "createdAt") Pageable pageable) {
+            @PageableDefault(size = 20, sort = "createdAt",
+                    direction = org.springframework.data.domain.Sort.Direction.DESC) Pageable pageable) {
         PageResponse<BannedKeywordResponse> data = bannedKeywordService.list(
                 keyword, severity, scope, activeOnly, pageable);
         return ResponseEntity.ok(ApiResponse.success(data, "Lấy danh sách từ khóa cấm thành công"));

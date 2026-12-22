@@ -65,7 +65,8 @@ public class ReportController {
     public ResponseEntity<ApiResponse<PageResponse<MyReportResponse>>> myReports(
             @RequestParam(required = false) List<ReportStatus> status,
             @RequestParam(required = false) ReportTargetType targetType,
-            @PageableDefault(size = 20, sort = "createdAt") Pageable pageable,
+            @PageableDefault(size = 20, sort = "createdAt",
+                    direction = org.springframework.data.domain.Sort.Direction.DESC) Pageable pageable,
             @AuthenticationPrincipal CustomUserDetails currentUser) {
         PageResponse<MyReportResponse> data = moderationService.getMyReports(
                 currentUser.getId(), status, targetType, pageable);

@@ -65,7 +65,8 @@ public class AdminWarningController {
             @RequestParam(required = false, defaultValue = "false") boolean activeOnly,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) Instant from,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) Instant to,
-            @PageableDefault(size = 20, sort = "createdAt") Pageable pageable) {
+            @PageableDefault(size = 20, sort = "createdAt",
+                    direction = org.springframework.data.domain.Sort.Direction.DESC) Pageable pageable) {
         PageResponse<WarningItemResponse> data = moderationService.listWarnings(
                 userId, severity, issuedById, activeOnly, from, to, pageable);
         return ResponseEntity.ok(ApiResponse.success(data, "Lấy danh sách cảnh báo thành công"));

@@ -55,7 +55,8 @@ public class AiPriceController {
     @PreAuthorize("hasAnyRole('TENANT','LANDLORD','MODERATOR','ADMIN')")
     public ResponseEntity<ApiResponse<PageResponse<PricePredictionHistoryResponse>>> histories(
             @RequestParam Long listingId,
-            @PageableDefault(size = 20, sort = "createdAt") Pageable pageable,
+            @PageableDefault(size = 20, sort = "createdAt",
+                    direction = org.springframework.data.domain.Sort.Direction.DESC) Pageable pageable,
             @AuthenticationPrincipal CustomUserDetails principal) {
         boolean hasLogView = principal.hasRole(RoleCode.MODERATOR) || principal.hasRole(RoleCode.ADMIN);
         PageResponse<PricePredictionHistoryResponse> data =
