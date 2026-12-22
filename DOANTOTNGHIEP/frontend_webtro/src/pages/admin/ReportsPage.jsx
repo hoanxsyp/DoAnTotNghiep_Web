@@ -9,14 +9,14 @@ import adminApi from '@/api/adminApi';
 import { REPORT_REASONS } from '@/constants';
 import {
   REPORT_STATUS_META, REPORT_SEVERITY_META, REPORT_TARGET_META,
-  MODERATION_RESULT_OPTIONS, metaChip,
+  metaChip,
 } from '@/config/adminMeta';
 import { notify } from '@/utils/toast';
 import { fromNow } from '@/utils/format';
 import usePagedResource from '@/hooks/usePagedResource';
 import AdminPageHeader from '@/components/admin/AdminPageHeader';
 import AdminDataTable from '@/components/admin/AdminDataTable';
-import ConfirmDialog from '@/components/admin/ConfirmDialog';
+import ResolveReportDialog from '@/components/admin/ResolveReportDialog';
 
 const STATUS_OPTIONS = ['PENDING', 'REVIEWING', 'RESOLVED', 'REJECTED'];
 const SEVERITY_FILTER = ['LOW', 'MEDIUM', 'HIGH', 'CRITICAL'];
@@ -54,16 +54,24 @@ const ReportsPage = () => {
     setParams({ groupBy: v, status: status || undefined, severity: severity || undefined });
   };
 
-  const handleResolve = async ({ reason, selectValue }) => {
+  const handleResolve = async ({ result, warningMessage, moderatorResponse, internalNote }) => {
     setSubmitting(true);
     try {
       if (groupBy === 'TARGET') {
         await adminApi.resolveReportGroup({
-          targetType: active.targetType, targetId: active.targetId,
-          result: selectValue, note: reason,
+          targetType: active.targetType,
+          targetId: active.targetId,
+          result,
+          moderatorResponse,
+          internalNote: internalNote || undefined,
         });
       } else {
-        await adminApi.resolveReport(active.id, { result: selectValue, note: reason });
+        await adminApi.resolveReport(active.id, {
+          result,
+          warningMessage: warningMessage || undefined,
+          moderatorResponse: moderatorResponse || undefined,
+          internalNote: internalNote || undefined,
+        });
       }
       notify.success('Đã xử lý báo cáo');
       setDialog(false);
@@ -195,21 +203,14 @@ const ReportsPage = () => {
         onSizeChange={setSize}
       />
 
-      <ConfirmDialog
+      <ResolveReportDialog
         open={dialog}
-        title={groupBy === 'TARGET' ? 'Xử lý cả nhóm báo cáo' : 'Xử lý báo cáo'}
+        group={groupBy === 'TARGET'}
         message={
           groupBy === 'TARGET'
             ? `Áp dụng một quyết định cho ${active?.reportCount || 0} báo cáo về "${active?.targetTitle || ''}".`
             : `Xử lý báo cáo về "${active?.targetTitle || ''}".`
         }
-        confirmText="Xử lý"
-        confirmColor="primary"
-        requireReason
-        reasonLabel="Ghi chú xử lý (nội bộ)"
-        reasonRequired={false}
-        selectOptions={MODERATION_RESULT_OPTIONS}
-        selectLabel="Kết quả xử lý"
         loading={submitting}
         onClose={() => setDialog(false)}
         onConfirm={handleResolve}

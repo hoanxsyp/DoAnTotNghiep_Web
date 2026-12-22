@@ -272,7 +272,7 @@ const ListingDetailPage = () => {
       notify.success('Đã gửi báo cáo. Cảm ơn bạn đã góp phần giữ cộng đồng an toàn.');
       setReportOpen(false);
     } catch (err) {
-      if (err.errorCode === 'REPORT_CONFLICT') {
+      if (err.errorCode === 'REPORT_DUPLICATE') {
         notify.warning('Bạn đã báo cáo nội dung này với lý do tương tự.');
       } else {
         notify.apiError(err);
