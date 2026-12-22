@@ -19,9 +19,11 @@ import LocalFireDepartmentIcon from '@mui/icons-material/LocalFireDepartment';
 import ImageNotSupportedOutlinedIcon from '@mui/icons-material/ImageNotSupportedOutlined';
 import StatusChip from '@/components/common/StatusChip';
 import favoriteApi from '@/api/favoriteApi';
+import env from '@/config/env';
 import useAuth from '@/hooks/useAuth';
 import { notify } from '@/utils/toast';
 import { formatPrice, formatArea, fromNow } from '@/utils/format';
+import { resolveListingImageUrl } from '@/utils/listingImageUrl';
 
 /**
  * Thẻ tin đăng (docs/04 mục 6, component #1).
@@ -52,6 +54,7 @@ export default function ListingCard({
   // null = theo listing.favoritedByMe từ API; sau khi bấm thì giữ trạng thái cục bộ.
   const [favLocal, setFavLocal] = useState(null);
   const [favBusy, setFavBusy] = useState(false);
+  const [failedImages, setFailedImages] = useState([]);
 
   if (!listing) return null;
 
@@ -109,7 +112,9 @@ export default function ListingCard({
   };
 
   const to = `/tin/${slug ? `${slug}-` : ''}${id}`;
-  const image = thumbnailUrl || primaryImageUrl;
+  const image = [thumbnailUrl, primaryImageUrl]
+    .map((url) => resolveListingImageUrl(url, env.apiBaseUrl))
+    .find((url) => url && !failedImages.includes(url));
   const area_ = area != null ? formatArea(area) : null;
   const location = shortAddress || [districtName, provinceName].filter(Boolean).join(', ');
   const timeText = fromNow(publishedAt || createdAt);
@@ -161,10 +166,12 @@ export default function ListingCard({
     >
       {image ? (
         <Box
+          key={image}
           component="img"
           src={image}
-          alt={title || 'Ảnh tin đăng'}
+          alt=""
           loading="lazy"
+          onError={() => setFailedImages((failed) => [...failed, image])}
           sx={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
         />
       ) : (

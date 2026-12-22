@@ -31,6 +31,8 @@ import EmptyState from '@/components/common/EmptyState';
 import ConfirmDialog from '@/components/common/ConfirmDialog';
 import RentalRequestDialog from '@/components/rental/RentalRequestDialog';
 import useAuth from '@/hooks/useAuth';
+import env from '@/config/env';
+import { resolveListingImageUrl } from '@/utils/listingImageUrl';
 import { notify } from '@/utils/toast';
 import { getReviewContentError, normalizeReviewContent } from '@/utils/reviewValidation';
 import {
@@ -502,7 +504,7 @@ const ListingDetailPage = () => {
             {currentImage ? (
               <Box
                 component="img"
-                src={currentImage.url || currentImage.thumbnailUrl}
+                src={resolveListingImageUrl(currentImage.url || currentImage.thumbnailUrl, env.apiBaseUrl)}
                 alt={title}
                 loading="eager"
                 sx={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
@@ -519,7 +521,7 @@ const ListingDetailPage = () => {
                 <Box
                   key={img.id ?? i}
                   component="img"
-                  src={img.thumbnailUrl || img.url}
+                  src={resolveListingImageUrl(img.thumbnailUrl || img.url, env.apiBaseUrl)}
                   alt={`Ảnh ${i + 1}`}
                   onClick={() => setGalleryIndex(i)}
                   sx={{
