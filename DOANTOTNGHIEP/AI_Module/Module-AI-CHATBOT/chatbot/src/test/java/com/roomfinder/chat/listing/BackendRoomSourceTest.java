@@ -10,6 +10,7 @@ import org.mockito.ArgumentCaptor;
 
 import java.net.URI;
 import java.util.List;
+import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -175,6 +176,81 @@ class BackendRoomSourceTest {
         stubDetail(9, detail(9, 11, ""));
         assertEquals(List.of(9L), source.findByIds(List.of(8L, 9L)).stream().map(Room::getId).toList());
         verify(api, times(2)).getData(any());
+    }
+
+    @Test
+    void reportsTotalMatchesFromApiNotJustTheRoomsShown() {
+        when(api.getData(argThat(u -> u != null && u.getPath().equals("/api/search/listings"))))
+                .thenReturn(json("{'totalElements':13,'items':[{'id':1,'price':1500000.0},{'id':2,'price':2000000.0},"
+                        + "{'id':3,'price':2500000.0}]}"));
+        stubDetail(1, detail(1, 11, ""));
+        stubDetail(2, detail(2, 11, ""));
+
+        RoomPage page = source.searchPage(new Filters(), null, null, 0, 2);
+
+        assertEquals(List.of(1L, 2L), page.rooms().stream().map(Room::getId).toList());
+        assertEquals(13, page.total());          // tổng thật từ API, không phải 2 phòng đem ra gợi ý
+        assertTrue(page.totalExact());
+    }
+
+    @Test
+    void geoTotalCountsRoomsInsideTheCircleAndIsMinimumWhenPoolIsTruncated() {
+        when(api.getData(argThat(u -> u != null && u.getPath().equals("/api/search/listings"))))
+                .thenReturn(json("{'totalElements':250,'items':[{'id':1},{'id':2},{'id':3}]}"));
+        stubDetail(1, detail(1, 11, ""));
+        stubDetail(2, detail(2, 12, ""));
+        stubDetail(3, detail(3, 13, ""));
+        when(catalog.wardPoint(11L)).thenReturn(new WebtroCatalog.Point(21.010, 105.800)); // ~1.1km
+        when(catalog.wardPoint(12L)).thenReturn(new WebtroCatalog.Point(21.001, 105.800)); // ~0.1km
+        when(catalog.wardPoint(13L)).thenReturn(new WebtroCatalog.Point(21.030, 105.800)); // ~3.3km -> ngoài 2km
+
+        RoomPage page = source.searchPage(new Filters(), 21.000, 105.800, 2000, 1);
+
+        assertEquals(List.of(2L), page.rooms().stream().map(Room::getId).toList());
+        assertEquals(2, page.total());           // 2 phòng trong vòng tròn
+        assertFalse(page.totalExact());          // API còn 247 tin chưa lấy về → chỉ là số tối thiểu
+    }
+
+    @Test
+    void webSearchParamsMatchTheFiltersSentToBackend() {
+        when(catalog.resolveArea("Cầu Giấy")).thenReturn(new WebtroCatalog.Area(1L, 105L, 2001L));
+        when(catalog.amenityId("WASHING_MACHINE")).thenReturn(7L);
+        when(catalog.amenityId("WIFI")).thenReturn(19L);
+
+        Filters f = new Filters();
+        f.setPriceMax(3_000_000L);
+        f.setAreaMin(20.0);
+        f.setLocation("Cầu Giấy");
+        f.setRoomType("CHUNG_CU_MINI");
+        f.setUtilities(new java.util.ArrayList<>(List.of("washing_machine", "wifi", "private_bathroom")));
+
+        Map<String, String> p = source.webSearchParams(f);
+
+        assertEquals("3000000", p.get("priceTo"));
+        assertEquals("20.0", p.get("areaFrom"));
+        assertEquals("1", p.get("provinceId"));
+        assertEquals("105", p.get("districtId"));
+        assertEquals("2001", p.get("wardId"));
+        assertEquals("7,19", p.get("amenityIds"));                       // nhiều giá trị: nối dấu phẩy
+        assertEquals("PRIVATE", p.get("toiletType"));
+        assertEquals("MINI_APARTMENT,APARTMENT", p.get("categoryCode"));
+        assertEquals("price,asc", p.get("sort"));                        // bot sắp theo giá tăng dần
+        assertFalse(p.containsKey("keyword"));
+        verify(api, times(0)).getData(any());                            // chỉ dựng tham số, không gọi API
+    }
+
+    @Test
+    void webSearchParamsUseKeywordForUnknownLocationAndSkipDuplicates() {
+        Filters f = new Filters();
+        f.setLocation("Trần Duy Hưng");
+        f.setUtilities(new java.util.ArrayList<>(List.of("parking", "parking")));
+
+        Map<String, String> p = source.webSearchParams(f);
+
+        assertEquals("Trần Duy Hưng", p.get("keyword"));
+        assertFalse(p.containsKey("districtId"));
+        assertEquals("true", p.get("parkingAvailable"));                 // không thành "true,true"
+        assertTrue(p.get("categoryCode").contains("BOARDING_HOUSE"), p.get("categoryCode"));
     }
 
     @Test

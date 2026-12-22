@@ -19,8 +19,8 @@ Kết quả mong đợi bên dưới đã được **chạy thật và kiểm ch
 3. Mở **DevTools (F12) → tab Network**, lọc `message`. Mỗi lần gửi, bấm vào request
    `/api/ai/chatbot/message` → tab **Response** để xem chi tiết.
 
-> ⚠️ Widget chỉ **hiện tối đa 3 thẻ phòng**. Danh sách đầy đủ (tối đa 5 tin) xem ở
-> `data.listings` trong Response.
+> Widget hiện đủ các thẻ phòng (tối đa 5, giống `data.listings` trong Response). Câu trả lời nói
+> **tổng số phòng khớp**; xem `data.totalResults`. Khớp nhiều hơn 5 thì câu có thêm "Đây là 5 phòng rẻ nhất".
 
 ### Cách đọc Response
 
@@ -80,7 +80,7 @@ Kết quả mong đợi bên dưới đã được **chạy thật và kiểm ch
 | TC-20 | `phòng số 2 thế nào` | `aiIntent = room_detail`. Mô tả tin **#37** (phòng thứ 2 của danh sách vừa rồi), có giá, diện tích, địa chỉ, **danh sách tiện ích**, nhắc liên hệ chủ trọ | ☐ |
 | TC-21 | `so sánh phòng 1 và 2` | `compare_rooms`, so sánh **#29** và **#37** | ☐ |
 | TC-22 | `tính chi phí phòng 1` | `calculate_cost`, ước tính tổng chi phí tháng cho **#29** | ☐ |
-| TC-23 | `đặt lịch xem phòng 1 chiều mai lúc 3h` | `book_appointment`, xác nhận ghi nhận lịch xem **#29**, thời gian là **15:00 ngày mai** | ☐ |
+| TC-23 | `đặt lịch xem phòng 1 chiều mai lúc 3h` | `book_appointment`. Bot nói rõ **không đặt lịch thay được**, hướng dẫn bấm thẻ phòng **#29** → nút "Thuê phòng" → chọn ngày xem. Không được nói "đã ghi nhận" | ☐ |
 | TC-24 | `tìm phòng khác ở Hoàn Kiếm từ 4 triệu` | Bộ lọc cũ (Cầu Giấy, 2,4tr) **bị xóa**, chỉ còn Hoàn Kiếm + từ 4tr → như TC-03 | ☐ |
 
 ## 5. Câu phủ định / thêm bớt tiêu chí (cùng 1 phiên)

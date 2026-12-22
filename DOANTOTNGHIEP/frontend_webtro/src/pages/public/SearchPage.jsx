@@ -35,8 +35,15 @@ const CURFEW = { FREE: 'Tự do', CURFEW: 'Có giờ giấc' };
 const PRICE_MAX = 20000000;
 const AREA_MAX = 100;
 
-// Loại ký tự nguy hiểm khỏi keyword (lớp lọc UX; chống XSS/SQLi thật ở BE).
-const sanitizeKeyword = (s = '') => s.replace(/[<>"'`\\]/g, '').slice(0, 100);
+// Loại khỏi keyword đúng những gì backend từ chối (`< > ; -- /*`, ListingSearchServiceImpl) và vài ký tự
+// thừa khác — không thì backend trả 400 và trang chỉ báo lỗi. Truy vấn backend đã tham số hóa nên đây
+// chỉ là lớp lọc UX.
+const sanitizeKeyword = (s = '') => s
+  .replace(/[<>"'`\\;]/g, '')
+  .replace(/--+|\/\*/g, ' ')
+  .replace(/\s+/g, ' ')
+  .trim()
+  .slice(0, 100);
 
 // Tham số dạng danh sách trên URL lưu "A,B" (categoryCode, amenityIds).
 const splitList = (v) => (v ? v.split(',').filter(Boolean) : []);
@@ -95,7 +102,7 @@ const FilterPanel = ({ filters, onChange, onReset, categories, provinces, distri
               label="Khu vực Hà Nội"
               value={filters.provinceId || ''}
               onChange={(e) => {
-                onChange({ provinceId: e.target.value, districtId: '' });
+                onChange({ provinceId: e.target.value, districtId: '', wardId: '' });
               }}
             >
               <MenuItem value="">Toàn Hà Nội</MenuItem>
@@ -110,7 +117,7 @@ const FilterPanel = ({ filters, onChange, onReset, categories, provinces, distri
               size="small"
               label="Quận/huyện"
               value={filters.districtId || ''}
-              onChange={(e) => set('districtId')(e.target.value)}
+              onChange={(e) => onChange({ districtId: e.target.value, wardId: '' })}
               disabled={!filters.provinceId}
             >
               <MenuItem value="">Tất cả quận/huyện</MenuItem>
@@ -275,7 +282,7 @@ const FilterPanel = ({ filters, onChange, onReset, categories, provinces, distri
 };
 
 const FILTER_KEYS = [
-  'keyword', 'categoryCode', 'provinceId', 'districtId', 'priceFrom', 'priceTo',
+  'keyword', 'categoryCode', 'provinceId', 'districtId', 'wardId', 'priceFrom', 'priceTo',
   'areaFrom', 'areaTo', 'genderRequirement', 'furnitureStatus', 'toiletType', 'curfewType',
   'petAllowed', 'parkingAvailable', 'amenityIds',
 ];
@@ -287,11 +294,12 @@ const SearchPage = () => {
   const [categories, setCategories] = useState([]);
   const [provinces, setProvinces] = useState([]);
   const [districts, setDistricts] = useState([]);
+  const [wards, setWards] = useState([]);
   const [amenities, setAmenities] = useState([]);
 
   const [result, setResult] = useState({ items: [], totalElements: 0, totalPages: 0 });
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(false);
+  const [error, setError] = useState(null);
   const [suggested, setSuggested] = useState([]);
   const [drawerOpen, setDrawerOpen] = useState(false);
 
@@ -330,18 +338,28 @@ const SearchPage = () => {
     catalogApi.getDistricts(filters.provinceId).then((d) => setDistricts(toItems(d))).catch(() => setDistricts([]));
   }, [filters.provinceId]);
 
+  // Wards theo district: chỉ để hiện tên phường trên chip (link "xem tất cả" của chatbot có thể lọc tới phường).
+  useEffect(() => {
+    if (!filters.districtId || !filters.wardId) {
+      setWards([]);
+      return;
+    }
+    catalogApi.getWards(filters.districtId).then((d) => setWards(toItems(d))).catch(() => setWards([]));
+  }, [filters.districtId, filters.wardId]);
+
   // Fetch kết quả mỗi khi URL đổi
   const queryString = searchParams.toString();
   useEffect(() => {
     document.title = 'Kết quả tìm kiếm — Webtro';
     let alive = true;
     setLoading(true);
-    setError(false);
+    setError(null);
 
     const params = {};
     FILTER_KEYS.forEach((k) => {
       const v = searchParams.get(k);
-      if (v) params[k] = k === 'keyword' ? sanitizeKeyword(v) : v;
+      const value = k === 'keyword' ? sanitizeKeyword(v || '') : v;
+      if (value) params[k] = value;
     });
     params.page = page;
     params.size = PAGE_SIZE;
@@ -365,7 +383,7 @@ const SearchPage = () => {
           setSuggested([]);
         }
       })
-      .catch(() => alive && setError(true))
+      .catch((err) => alive && setError(err || {}))
       .finally(() => alive && setLoading(false));
 
     return () => {
@@ -411,6 +429,13 @@ const SearchPage = () => {
     return parts.join(' ');
   }, [filters.categoryCode, filters.provinceId, categories, provinces]);
 
+  // Bỏ một bộ lọc khu vực thì bỏ luôn cấp dưới: backend từ chối quận thiếu tỉnh, phường thiếu quận.
+  const clearPatch = (key) => {
+    if (key === 'provinceId') return { provinceId: '', districtId: '', wardId: '' };
+    if (key === 'districtId') return { districtId: '', wardId: '' };
+    return { [key]: '' };
+  };
+
   // Nhãn hiển thị cho chip filter đang bật (thay vì tên tham số thô).
   const chipLabel = (key, value) => {
     const nameOf = (list, v, field = 'id') => list.find((x) => String(x[field]) === String(v))?.name;
@@ -420,6 +445,7 @@ const SearchPage = () => {
       case 'categoryCode': return names(categories, 'code');
       case 'provinceId': return nameOf(provinces, value) || 'Khu vực Hà Nội';
       case 'districtId': return nameOf(districts, value) || 'Quận/huyện';
+      case 'wardId': return nameOf(wards, value) || 'Phường/xã';
       case 'priceFrom': return `Giá từ ${formatPrice(value)}`;
       case 'priceTo': return `Giá đến ${formatPrice(value)}`;
       case 'areaFrom': return `Diện tích từ ${formatArea(value)}`;
@@ -538,7 +564,7 @@ const SearchPage = () => {
           {activeFilterCount > 0 && (
             <Stack direction="row" spacing={1} sx={{ mb: 2, flexWrap: 'wrap', gap: 1 }}>
               {FILTER_KEYS.filter((k) => k !== 'keyword' && searchParams.get(k)).map((k) => (
-                <Chip key={k} label={chipLabel(k, searchParams.get(k))} onDelete={() => updateParam(k, '')} size="small" />
+                <Chip key={k} label={chipLabel(k, searchParams.get(k))} onDelete={() => updateParam(clearPatch(k))} size="small" />
               ))}
               <Button size="small" onClick={handleReset}>
                 Xóa lọc
@@ -549,15 +575,28 @@ const SearchPage = () => {
           {loading && <LinearProgress sx={{ mb: 1 }} />}
 
           {error ? (
-            <EmptyState
-              title="Không tải được kết quả"
-              description="Đã có lỗi khi tìm kiếm. Vui lòng thử lại."
-              action={
-                <Button variant="contained" onClick={() => updateParam('_r', Date.now())}>
-                  Thử lại
-                </Button>
-              }
-            />
+            error.status === 400 ? (
+              // Bộ lọc không hợp lệ: thử lại vẫn lỗi y như cũ → nói rõ lý do của backend, cho xóa bộ lọc.
+              <EmptyState
+                title="Bộ lọc chưa hợp lệ"
+                description={error.message || 'Một số điều kiện tìm kiếm không hợp lệ.'}
+                action={
+                  <Button variant="contained" onClick={handleReset}>
+                    Xóa toàn bộ bộ lọc
+                  </Button>
+                }
+              />
+            ) : (
+              <EmptyState
+                title="Không tải được kết quả"
+                description="Đã có lỗi khi tìm kiếm. Vui lòng thử lại."
+                action={
+                  <Button variant="contained" onClick={() => updateParam('_r', Date.now())}>
+                    Thử lại
+                  </Button>
+                }
+              />
+            )
           ) : (
             <ListingGrid
               items={result.items}

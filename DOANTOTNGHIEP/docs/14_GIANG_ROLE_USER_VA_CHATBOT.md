@@ -327,7 +327,7 @@ chatbot-api: ChatOrchestrator            (Spring Boot riêng) điều phối h�
 - [chatSession.js](../frontend_webtro/src/utils/chatSession.js) tạo `sessionId` (UUID) trong `sessionStorage`: đóng tab là phiên mới, đăng xuất thì xóa.
 - Tin đầu tiên gửi kèm `resetContext: true`. Khung chat trống thì bot cũng phải quên điều kiện cũ.
 - Khách đăng nhập giữa chừng thì giữ nguyên hội thoại; đổi tài khoản thì xóa.
-- Widget hiện tối đa 3 thẻ phòng, kèm link "Xem tất cả kết quả" và dòng nhắc xác nhận với chủ trọ.
+- Widget hiện đủ các thẻ phòng được trả về (tối đa 5), kèm link "Xem tất cả kết quả" và dòng nhắc xác nhận với chủ trọ.
 
 ### 4.4. Backend: `ChatbotServiceImpl.handleMessage`
 
@@ -475,13 +475,13 @@ Khi trình bày, lưu ý hai điểm. Chênh lệch ý định giữa PhoBERT v�
 
 ## 5. Chỗ code chưa khớp yêu cầu
 
-Các điểm dưới đây thấy khi đọc code. Chưa sửa gì.
+Các điểm dưới đây thấy khi đọc code. Mục 3 đã sửa ngày 22/12/2026, các mục khác chưa sửa.
 
 | # | Mức | Vấn đề | Vị trí |
 |---|---|---|---|
 | 1 | Cao | **Giá có dấu phẩy/chấm bị hiểu sai 10 lần.** "3,5 triệu" → xóa dấu thành "35 triệu" → 35.000.000. Dữ liệu thật của nhóm có câu "tc 3,5tr". Test hiện có không phủ dạng này | [PriceNormalizer.java:26](../AI_Module/Module-AI-CHATBOT/chatbot/src/main/java/com/roomfinder/chat/normalizer/PriceNormalizer.java#L26) |
 | 2 | Cao | **Phát hiện refresh token bị dùng lại nhưng không thu hồi được cả họ.** `refresh()` gọi `revokeFamily` rồi ném lỗi trong `@Transactional` không có `noRollbackFor`, nên việc thu hồi bị rollback | [AuthServiceImpl.java:331](../backend_webtro/src/main/java/com/webtro/modules/auth/service/impl/AuthServiceImpl.java#L331) |
-| 3 | Cao | **Chatbot báo đã đặt lịch nhưng không tạo gì.** Câu trả lời nói "đã ghi nhận và chuyển tới hệ thống đặt lịch", trong khi không có lời gọi nào tới yêu cầu thuê | [ChatOrchestrator.java:470](../AI_Module/Module-AI-CHATBOT/chatbot/src/main/java/com/roomfinder/chat/service/ChatOrchestrator.java#L470) |
+| 3 | ~~Cao~~ Đã sửa | **Chatbot báo đã đặt lịch nhưng không tạo gì.** Đã sửa 22/12/2026: bot nói rõ không đặt lịch thay được và hướng dẫn bấm nút "Thuê phòng" trên trang tin | `ChatOrchestrator.handleBooking` |
 | 4 | Cao | **Phòng sai giới tính/loại tin** (BUG-15): NLU không có nhãn giới tính, `visibleItems()` chỉ kiểm tin công khai. Hướng sửa ở [tài liệu 12](12_HUONG_SUA_BUG15_CHATBOT.md) | `ChatbotServiceImpl.visibleItems` |
 | 5 | Vừa | Guardrail chỉ bắt `[#id]` và số tiền kết thúc bằng "đ/vnd/đồng". "3,5 triệu", diện tích, địa chỉ bịa vẫn lọt | [HallucinationValidator.java:23](../AI_Module/Module-AI-CHATBOT/chatbot/src/main/java/com/roomfinder/chat/service/HallucinationValidator.java#L23) |
 | 6 | Vừa | Giới hạn hỏi lại 3 lượt không có tác dụng khi dùng AI: backend chỉ đếm, không dừng | [ChatbotServiceImpl.java:191](../backend_webtro/src/main/java/com/webtro/modules/ai/service/impl/ChatbotServiceImpl.java#L191) |

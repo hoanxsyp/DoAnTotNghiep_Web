@@ -5,6 +5,7 @@ import com.roomfinder.chat.domain.Poi;
 import com.roomfinder.chat.domain.Room;
 import com.roomfinder.chat.geocoding.GeocodeResult;
 import com.roomfinder.chat.geocoding.GeocodingClient;
+import com.roomfinder.chat.listing.RoomPage;
 import com.roomfinder.chat.listing.RoomSource;
 import com.roomfinder.chat.model.Filters;
 import com.roomfinder.chat.model.RetrievalResult;
@@ -61,11 +62,13 @@ public class RetrievalService {
         Poi poi = f.getPoi() != null ? resolvePoi(f.getPoi()) : null;
         double radius = f.getRadiusM() != null ? f.getRadiusM() : defaultRadius;
 
+        boolean geo = poi != null;
+
         // Lượt truy vấn gốc (filter cứng)
-        List<Room> base = runQuery(f, poi, radius, limit);
-        if (!base.isEmpty()) {
-            attachDistance(base, poi);
-            return RetrievalResult.of(base);
+        RoomPage base = runQuery(f, poi, radius, limit);
+        if (!base.rooms().isEmpty()) {
+            attachDistance(base.rooms(), poi);
+            return RetrievalResult.of(base, f.copy(), geo);
         }
 
         // --- Nới lỏng (§5.3) ---
@@ -74,18 +77,18 @@ public class RetrievalService {
             Filters r = f.copy();
             long newMax = Math.round(f.getPriceMax() * 1.15);
             r.setPriceMax(newMax);
-            List<Room> l = runQuery(r, poi, radius, limit);
-            if (!l.isEmpty()) {
-                attachDistance(l, poi);
-                return RetrievalResult.relaxed(l, "nới giá tối đa lên " + formatVnd(newMax));
+            RoomPage l = runQuery(r, poi, radius, limit);
+            if (!l.rooms().isEmpty()) {
+                attachDistance(l.rooms(), poi);
+                return RetrievalResult.relaxed(l, "nới giá tối đa lên " + formatVnd(newMax), r, geo);
             }
         }
         // 2) Nới bán kính gấp đôi (chỉ khi tìm theo POI)
         if (poi != null) {
-            List<Room> l = runQuery(f, poi, radius * 2, limit);
-            if (!l.isEmpty()) {
-                attachDistance(l, poi);
-                return RetrievalResult.relaxed(l, "mở rộng bán kính lên " + (int) (radius * 2) + "m");
+            RoomPage l = runQuery(f, poi, radius * 2, limit);
+            if (!l.rooms().isEmpty()) {
+                attachDistance(l.rooms(), poi);
+                return RetrievalResult.relaxed(l, "mở rộng bán kính lên " + (int) (radius * 2) + "m", f.copy(), true);
             }
         }
         // 3) Thử giữ tiện ích người dùng vừa yêu cầu trước khi bỏ toàn bộ tiện ích.
@@ -93,44 +96,47 @@ public class RetrievalService {
             Filters r = f.copy();
             double relaxedRadius = poi != null ? radius * 2 : radius;
             if (!currentUtilities.isEmpty() && r.getUtilities().retainAll(currentUtilities)) {
-                List<Room> matching = runQuery(r, poi, relaxedRadius, limit);
-                if (!matching.isEmpty()) {
-                    attachDistance(matching, poi);
+                RoomPage matching = runQuery(r, poi, relaxedRadius, limit);
+                if (!matching.rooms().isEmpty()) {
+                    attachDistance(matching.rooms(), poi);
                     String kept = String.join(", ", r.getUtilities().stream().map(UtilityNormalizer::label).toList());
-                    return RetrievalResult.relaxed(matching, "bỏ bớt tiện ích từ các lượt trước, vẫn giữ " + kept);
+                    return RetrievalResult.relaxed(matching, "bỏ bớt tiện ích từ các lượt trước, vẫn giữ " + kept, r, geo);
                 }
             }
             r.getUtilities().clear();
-            List<Room> l = runQuery(r, poi, relaxedRadius, limit);
-            if (!l.isEmpty()) {
-                attachDistance(l, poi);
-                return RetrievalResult.relaxed(l, "bỏ bớt yêu cầu tiện ích");
+            RoomPage l = runQuery(r, poi, relaxedRadius, limit);
+            if (!l.rooms().isEmpty()) {
+                attachDistance(l.rooms(), poi);
+                return RetrievalResult.relaxed(l, "bỏ bớt yêu cầu tiện ích", r, geo);
             }
         }
         // 4) Fallback: vài phòng gần nhất/cùng khu vực với điều kiện tối thiểu
-        List<Room> fallback;
+        RoomPage fallback;
         String note;
+        Filters used;
         if (poi != null) {
+            used = new Filters();
             fallback = runQuery(new Filters(), poi, 50_000, 3);
-            attachDistance(fallback, poi);
+            attachDistance(fallback.rooms(), poi);
             note = "gợi ý phòng gần " + f.getPoi() + " nhất (đã bỏ các ràng buộc khác)";
         } else {
             Filters onlyLocation = new Filters();
             onlyLocation.setLocation(f.getLocation());
+            used = onlyLocation;
             fallback = runQuery(onlyLocation, null, 0, 3);
             note = "gợi ý vài phòng cùng khu vực (đã bỏ các ràng buộc khác)";
         }
-        return RetrievalResult.relaxed(fallback, note);
+        return RetrievalResult.relaxed(fallback, note, used, geo);
     }
 
     // --- Helpers ---------------------------------------------------------
 
-    private List<Room> runQuery(Filters f, Poi poi, double radius, int limit) {
+    private RoomPage runQuery(Filters f, Poi poi, double radius, int limit) {
         if (poi != null) {
-            return roomSource.search(f, poi.getLatitude().doubleValue(), poi.getLongitude().doubleValue(),
+            return roomSource.searchPage(f, poi.getLatitude().doubleValue(), poi.getLongitude().doubleValue(),
                     radius, limit);
         }
-        return roomSource.search(f, null, null, 0, limit);
+        return roomSource.searchPage(f, null, null, 0, limit);
     }
 
     /**

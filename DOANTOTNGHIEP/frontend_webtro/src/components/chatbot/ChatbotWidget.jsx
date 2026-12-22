@@ -160,7 +160,8 @@ const ChatbotWidget = () => {
                     </Box>
                     {msg.listings?.length > 0 && (
                       <Stack spacing={1} sx={{ mt: 1 }}>
-                        {msg.listings.slice(0, 3).map((l) => (
+                        {/* Hiện đủ các phòng backend trả về (tối đa 5): câu trả lời nói "Đây là 5 phòng rẻ nhất". */}
+                        {msg.listings.map((l) => (
                           <Card key={l.id} variant="outlined">
                             <CardActionArea onClick={() => navigate(`/tin/${l.slug}-${l.id}`)}>
                               <CardContent sx={{ p: 1.5, '&:last-child': { pb: 1.5 } }}>

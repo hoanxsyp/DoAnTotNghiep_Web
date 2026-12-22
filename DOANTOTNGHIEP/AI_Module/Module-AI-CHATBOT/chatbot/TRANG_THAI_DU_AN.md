@@ -47,7 +47,7 @@
 
 - **Location dùng `room.district` (VARCHAR) + fuzzy** thay cho bảng `district` riêng — đơn giản hóa MVP (README §8).
 - **POI alias match ở Java** thay vì `JSON_CONTAINS` — dễ port, tránh phụ thuộc cú pháp MySQL.
-- **`book_appointment` chưa ghi DB thật** — đúng phạm vi §1.2 (chatbot không ghi dữ liệu), nhưng khi ghép vào hệ thống nghiệp vụ cần nối API đặt lịch tại `ChatOrchestrator.handleBooking`.
+- **`book_appointment` không đặt lịch** — đúng phạm vi §1.2 (chatbot không ghi dữ liệu). Từ 22/12/2026 bot trả lời rõ là không đặt thay được và hướng dẫn dùng nút "Thuê phòng" (yêu cầu thuê) trên trang tin của web.
 - **Ước tính chi phí (`handleCalculateCost`) dùng điện/nước/dịch vụ mặc định cứng** (100k/100k/150k) — nếu muốn chính xác cần lấy đơn giá thật từ tin đăng.
 
 ---

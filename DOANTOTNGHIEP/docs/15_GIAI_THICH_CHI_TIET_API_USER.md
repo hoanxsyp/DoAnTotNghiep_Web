@@ -337,7 +337,7 @@ Mỗi lượt lưu một dòng `chatbot_conversations` (tạo hoặc cập nhậ
 }
 ```
 
-Frontend lưu `conversationId` cho lượt sau, vẽ `reply` thành bong bóng và tối đa 3 thẻ phòng.
+Frontend lưu `conversationId` cho lượt sau, vẽ `reply` thành bong bóng và hiện đủ các thẻ phòng (tối đa 5; trước 22/12/2026 chỉ hiện 3).
 
 ### 2.8. Hội đồng có thể hỏi
 
@@ -827,7 +827,7 @@ Gói `MESSAGE_CREATED` dựng theo góc nhìn người gửi nên `sentByMe` lu�
 
 ## 8. Các điểm yếu cần biết trước
 
-Đây là kết quả đọc code. Riêng lỗi 1 đã được mô phỏng lại logic bằng script. Chưa mục nào được sửa.
+Đây là kết quả đọc code. Riêng lỗi 1 đã được mô phỏng lại logic bằng script. Lỗi 5 đã sửa ngày 22/12/2026, các mục còn lại chưa sửa.
 
 | # | Vấn đề | Vị trí | Hướng sửa |
 |---|---|---|---|
@@ -835,7 +835,7 @@ Gói `MESSAGE_CREATED` dựng theo góc nhìn người gửi nên `sentByMe` lu�
 | 2 | Phát hiện token dùng lại nhưng việc thu hồi bị hoàn tác | `AuthServiceImpl` dòng 304, 331 | `noRollbackFor` |
 | 3 | Captcha chỉ kiểm tra "có gửi chuỗi", không xác minh với nhà cung cấp. Gửi chuỗi bất kỳ là qua | `AuthServiceImpl` dòng 248 | Gọi API xác minh captcha |
 | 4 | `failed_login_count` tăng rồi ném lỗi nên không được lưu. Khóa 15 phút vẫn chạy vì dùng Redis | `AuthServiceImpl` dòng 231, 782 | `noRollbackFor` |
-| 5 | Chatbot nói "đã ghi nhận đặt lịch" nhưng không tạo yêu cầu nào | `ChatOrchestrator.handleBooking` dòng 470 | Dẫn người dùng tới nút gửi yêu cầu thuê |
+| 5 | ~~Chatbot nói "đã ghi nhận đặt lịch" nhưng không tạo yêu cầu nào~~ **Đã sửa 22/12/2026**: bot hướng dẫn bấm nút "Thuê phòng" | `ChatOrchestrator.handleBooking` | Đã làm |
 | 6 | Ảnh bìa bị N+1 khi tìm kiếm | `ListingMapper.primaryThumbnail` | Lấy ảnh cả trang một lần |
 | 7 | Số tin chưa đọc đọc rồi cộng, không khóa. Hai tin gửi cùng lúc có thể đếm thiếu | `ConversationServiceImpl` dòng 258–263 | `UPDATE ... SET x = x + 1` |
 | 8 | Gọi AI tới 12 giây khi đang mở transaction, có thể giữ kết nối database | `ChatbotServiceImpl` dòng 97, 155 | Gọi AI ngoài transaction |

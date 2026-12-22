@@ -39,10 +39,14 @@ public class AiChatbotClient {
      *                      book_appointment, out_of_scope; calculate_cost/policy_inquiry do module tách)
      * @param path          FAST (câu mẫu) | LLM (Gemini) | TEMPLATE (Gemini lỗi/bị guardrail chặn) | CLARIFY
      * @param activeFilters bộ lọc đang áp dụng trong ngữ cảnh hội thoại (Redis phía module)
+     * @param searchParams  tham số trang Tìm kiếm cho ra đúng tập phòng vừa gợi ý (bộ lọc đã gửi tới
+     *                      {@code /api/search/listings}, sau khi nới nếu có); rỗng = không dựng link
+     * @param totalResults  số phòng THẬT SỰ khớp bộ lọc ({@code rooms} chỉ là tối đa top-K phòng đầu);
+     *                      {@code null} khi lượt không phải tìm phòng
      */
     public record AiReply(String reply, String intent, BigDecimal confidence, String path, boolean relaxed,
                           String rankedBy, boolean hallucinationDetected, Map<String, Object> activeFilters,
-                          List<AiRoom> rooms) {
+                          List<AiRoom> rooms, Map<String, String> searchParams, Long totalResults) {
     }
 
     /** chatbot-api không phản hồi được (sập / timeout / lỗi). */
@@ -88,6 +92,12 @@ public class AiChatbotClient {
         @SuppressWarnings("unchecked")
         Map<String, Object> filters = r.hasNonNull("active_filters")
                 ? mapper.convertValue(r.get("active_filters"), Map.class) : Map.of();
+        Map<String, String> searchParams = new LinkedHashMap<>();
+        r.path("search_params").fields().forEachRemaining(e -> {
+            if (e.getValue().isValueNode()) {
+                searchParams.put(e.getKey(), e.getValue().asText());
+            }
+        });
         return new AiReply(
                 text(r, "reply"),
                 text(r, "intent"),
@@ -97,7 +107,9 @@ public class AiChatbotClient {
                 text(meta, "ranked_by"),
                 meta.path("hallucination_detected").asBoolean(false),
                 filters,
-                rooms);
+                rooms,
+                searchParams,
+                r.hasNonNull("total_results") ? r.get("total_results").asLong() : null);
     }
 
     /** Xóa ngữ cảnh hội thoại phía module — lỗi chỉ ghi log (lượt chat vẫn tiếp tục). */

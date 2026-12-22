@@ -367,7 +367,7 @@ Response minh họa **bên AI → bên user**, lược bớt các field của th
 2. `visibleItems(ai.rooms())` đọc DB theo ID, giữ tin còn công khai và giữ thứ tự gợi ý. Tiêu đề, giá và diện tích của `listings` lấy từ dữ liệu tin đăng. Nếu có tin vừa bị ẩn, backend điều chỉnh lời nhắn.
 3. `aiTurnInfo(ai)` lưu chi tiết lượt AI. Với tìm hoặc lọc, response bên user có `intent = FIND_ROOM` và nhãn như `refine_search` nằm ở `extractedSlots.aiIntent`.
 4. Backend lưu hai bản ghi `USER` và `BOT`, cập nhật bộ đếm tin nhắn, thời điểm nhắn và thông tin kết quả. `collectedFilters` trong DB bên user giữ tiêu chí của luồng theo luật. Redis bên AI giữ `activeFilters` và `lastResultIds` phục vụ câu sau.
-5. Controller bọc response trong `ApiResponse`. React dùng `unwrap(...)` để lấy `data`, thêm tin BOT vào `messages` rồi vẽ `reply` và `listings`. Widget hiện **tối đa ba thẻ đầu** bằng `slice(0, 3)`, có thể kèm nút xem tất cả và lưu ý hỏi chủ trọ về tình trạng phòng.
+5. Controller bọc response trong `ApiResponse`. React dùng `unwrap(...)` để lấy `data`, thêm tin BOT vào `messages` rồi vẽ `reply` và `listings`. Widget hiện **đủ các thẻ phòng** được trả về (tối đa 5), có thể kèm nút xem tất cả và lưu ý hỏi chủ trọ về tình trạng phòng.
 
 [Kiểm tra tin và dựng thẻ](../../../backend_webtro/src/main/java/com/webtro/modules/ai/service/impl/ChatbotServiceImpl.java#L354) · [Lưu lịch sử và tạo response](../../../backend_webtro/src/main/java/com/webtro/modules/ai/service/impl/ChatbotServiceImpl.java#L241) · [Hiển thị ở widget](../../../frontend_webtro/src/components/chatbot/ChatbotWidget.jsx#L148)
 

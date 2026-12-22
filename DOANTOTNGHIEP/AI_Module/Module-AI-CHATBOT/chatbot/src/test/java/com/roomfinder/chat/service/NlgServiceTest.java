@@ -66,6 +66,16 @@ class NlgServiceTest {
     }
 
     @Test
+    void promptTellsRealTotalWhenOnlyTopRoomsAreListed() {
+        nlg.generate("q", List.of(listing(null, List.of())), new Filters(), null, 13, true);
+        String user = llm.users.get(0);
+        assertTrue(user.contains("[SỐ PHÒNG KHỚP] 13 phòng khớp bộ lọc; danh sách trên chỉ là 1 phòng đầu"), user);
+
+        nlg.generate("q", List.of(listing(null, List.of())), new Filters(), null, 1, true);
+        assertFalse(llm.users.get(1).contains("[SỐ PHÒNG KHỚP]"), llm.users.get(1));   // đủ hết thì không nhắc
+    }
+
+    @Test
     void listingWithoutAmenitiesSaysSoInsteadOfGuessing() {
         nlg.generate("q", List.of(listing(null, List.of())), new Filters(), null);
         String user = llm.users.get(0);

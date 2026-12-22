@@ -2,6 +2,7 @@ package com.roomfinder.chat.service;
 
 import com.roomfinder.chat.config.ChatProperties;
 import com.roomfinder.chat.domain.Room;
+import com.roomfinder.chat.listing.RoomPage;
 import com.roomfinder.chat.listing.RoomSource;
 import com.roomfinder.chat.model.Filters;
 import org.junit.jupiter.api.Test;
@@ -21,11 +22,11 @@ class UtilityRefinementTest {
     void relaxationKeepsTheNewUtilityWhenAnOlderUtilityBlocksMatches() {
         RoomSource source = mock(RoomSource.class);
         Room room = new Room();
-        when(source.search(any(Filters.class), isNull(), isNull(), eq(0.0), eq(5)))
+        when(source.searchPage(any(Filters.class), isNull(), isNull(), eq(0.0), eq(5)))
                 .thenAnswer(call -> {
                     Filters query = call.getArgument(0);
-                    return "Thanh Xuân".equals(query.getLocation())
-                            && query.getUtilities().equals(List.of("free_hours")) ? List.of(room) : List.of();
+                    return RoomPage.ofList("Thanh Xuân".equals(query.getLocation())
+                            && query.getUtilities().equals(List.of("free_hours")) ? List.of(room) : List.of(), 5);
                 });
         RetrievalService retrieval = new RetrievalService(source, null, null, new ChatProperties());
         Filters filters = new Filters();
