@@ -29,6 +29,7 @@ import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import java.util.regex.Pattern;
 
@@ -278,10 +279,11 @@ public class ChatOrchestrator {
                     + "Bạn thử nới mức giá hoặc mở rộng khu vực nhé.";
             path = "FAST";
         } else if (fastPath) {
-            reply = listReply(rooms, af, rr.getRelaxationNote());
+            reply = listReply(rooms, af, rr, rankedBy);
             path = "FAST";
         } else {
-            NlgOutcome out = nlgService.generate(message, rooms, af, rr.getRelaxationNote());
+            NlgOutcome out = nlgService.generate(message, rooms, af, rr.getRelaxationNote(),
+                    totalOf(rr, rooms), rr.isTotalExact());
             hallucination = out.hallucinationDetected();
             if (out.valid()) {
                 reply = out.reply();
@@ -290,15 +292,38 @@ public class ChatOrchestrator {
                 // LLM lỗi hoặc guardrail chặn → câu trả lời thực tế là template.
                 // Ghi TEMPLATE để metric không báo "LLM" khi LLM không hề chạy;
                 // hallucination_flag phân biệt guardrail chặn (true) vs LLM lỗi (false).
-                reply = listReply(rooms, af, rr.getRelaxationNote());   // fallback an toàn
+                reply = listReply(rooms, af, rr, rankedBy);   // fallback an toàn
                 path = "TEMPLATE";
             }
         }
 
         contextService.save(ctx);
         logTurn(sessionId, message, nlu, rooms, path, hallucination, t0);
-        return build(sessionId, reply, nlu.getIntent(), cards(rooms), af,
+        ChatResponse resp = build(sessionId, reply, nlu.getIntent(), cards(rooms), af,
                 path, rr.isRelaxed(), nlu.getConfidence(), hallucination, rankedBy, t0);
+        return withSearchInfo(resp, rr, rooms);
+    }
+
+    /**
+     * Gắn tổng số phòng khớp và tham số trang Tìm kiếm theo bộ lọc của ĐÚNG lượt truy vấn ra phòng (đã
+     * nới nếu có). Không gắn tham số khi tìm theo bán kính quanh điểm mốc: trang Tìm kiếm của web chưa có
+     * bộ lọc bán kính, link sẽ ra cả thành phố.
+     */
+    private ChatResponse withSearchInfo(ChatResponse resp, RetrievalResult rr, List<Room> rooms) {
+        if (rooms.isEmpty()) return resp;
+        ChatResponse.ChatResponseBuilder b = resp.toBuilder()
+                .totalResults(totalOf(rr, rooms))
+                .totalExact(rr.isTotalExact());
+        if (!rr.isGeoSearch() && rr.getUsedFilters() != null) {
+            Map<String, String> params = roomSource.webSearchParams(rr.getUsedFilters());
+            if (params != null && !params.isEmpty()) b.searchParams(params);
+        }
+        return b.build();
+    }
+
+    /** Số phòng thật sự khớp bộ lọc (không nhỏ hơn số phòng đang gợi ý). */
+    private static long totalOf(RetrievalResult rr, List<Room> rooms) {
+        return Math.max(rr.getTotalMatches(), rooms.size());
     }
 
     // --- ROOM_DETAIL -----------------------------------------------------
@@ -454,23 +479,27 @@ public class ChatOrchestrator {
                 "FAST", false, nlu.getConfidence(), false, t0);
     }
 
-    // --- BOOK_APPOINTMENT (chỉ thu thập tham số — §1.2) ------------------
+    // --- BOOK_APPOINTMENT (chỉ hướng dẫn — §1.2) -------------------------
+
+    /**
+     * Chatbot KHÔNG đặt lịch thay người dùng: lịch xem phòng là yêu cầu thuê trên web (nút "Thuê phòng"
+     * ở trang tin), cần tài khoản người thuê và chủ trọ duyệt. Trước đây bot trả lời "đã ghi nhận… chuyển
+     * tới hệ thống đặt lịch" trong khi không có gì được tạo — người dùng tưởng đã hẹn, chủ trọ không biết.
+     */
+    private static final String BOOKING_NOT_SUPPORTED = "Mình chưa đặt lịch thay bạn được.";
+    private static final String BOOKING_HOW_TO = "Chủ trọ duyệt xong bạn sẽ nhận được thông báo. "
+            + "Tin ở ghép không có nút này thì bạn nhắn tin cho người đăng nhé.";
 
     private ChatResponse handleBooking(ChatContext ctx, NluResult nlu, String sessionId, long t0) {
         List<Room> refs = resolveRefs(ctx, nlu);
-        String datetime = nlu.getEntities().getDatetime();
         if (refs.isEmpty()) {
-            return simpleReply(ctx, nlu, sessionId, t0,
-                    "Bạn muốn đặt lịch xem phòng nào và vào lúc nào ạ? Ví dụ: \"đặt lịch xem phòng 1 chiều mai lúc 3h\".");
+            return simpleReply(ctx, nlu, sessionId, t0, BOOKING_NOT_SUPPORTED
+                    + " Bạn tìm phòng trước, rồi mở phòng muốn xem và bấm nút \"Thuê phòng\" để gửi yêu cầu "
+                    + "xem phòng tới chủ trọ. " + BOOKING_HOW_TO);
         }
-        if (datetime == null) {
-            return simpleReply(ctx, nlu, sessionId, t0,
-                    "Bạn muốn xem phòng [#" + refs.get(0).getId() + "] vào thời gian nào ạ?");
-        }
-        // Không ghi DB — chỉ gọi API nghiệp vụ (đây là chỗ tích hợp). MVP: xác nhận.
-        String reply = String.format(
-                "Mình đã ghi nhận yêu cầu đặt lịch xem phòng [#%d] vào %s và chuyển tới hệ thống đặt lịch. "
-                        + "Bạn sẽ nhận xác nhận sớm nhé!", refs.get(0).getId(), datetime);
+        String ids = String.join(", ", refs.stream().map(r -> "[#" + r.getId() + "]").toList());
+        String reply = BOOKING_NOT_SUPPORTED + " Để hẹn xem phòng " + ids + ", bạn bấm vào thẻ phòng bên dưới, "
+                + "chọn nút \"Thuê phòng\" rồi chọn ngày muốn xem. " + BOOKING_HOW_TO;
         contextService.save(ctx);
         logTurn(sessionId, "book_appointment", nlu, refs, "FAST", false, t0);
         return build(sessionId, reply, nlu.getIntent(), cards(refs), ctx.getActiveFilters(),
@@ -495,14 +524,34 @@ public class ChatOrchestrator {
                 && !advisory;
     }
 
-    private String listReply(List<Room> rooms, Filters af, String relaxationNote) {
-        if (relaxationNote != null) {
-            return String.format(
-                    "Mình không thấy phòng khớp đúng yêu cầu nên đã %s, tìm được %d phòng. Bạn xem thử nhé:",
-                    relaxationNote, rooms.size());
+    /**
+     * Câu trả lời mẫu khi liệt kê phòng. Nói số phòng THẬT SỰ khớp bộ lọc, không phải số phòng đem ra
+     * gợi ý (tối đa top-K): trước đây hễ khớp từ 5 phòng trở lên bot luôn nói "tìm được 5 phòng".
+     * Khớp nhiều hơn số gợi ý → "tìm được 13 phòng … Đây là 5 phòng rẻ nhất:".
+     */
+    static String listReply(List<Room> rooms, Filters af, RetrievalResult rr, String rankedBy) {
+        long total = totalOf(rr, rooms);
+        String found = (rr.isTotalExact() ? "" : "ít nhất ") + total + " phòng";
+        String tail = total > rooms.size()
+                ? String.format(" Đây là %d phòng %s:", rooms.size(), orderLabel(rankedBy))
+                : " Bạn xem thử nhé:";
+        if (rr.getRelaxationNote() != null) {
+            return String.format("Mình không thấy phòng khớp đúng yêu cầu nên đã %s, tìm được %s.%s",
+                    rr.getRelaxationNote(), found, tail);
         }
-        return String.format("Mình tìm được %d phòng phù hợp với yêu cầu của bạn (%s). Bạn xem thử nhé:",
-                rooms.size(), af.summary());
+        return String.format("Mình tìm được %s phù hợp với yêu cầu của bạn (%s).%s", found, af.summary(), tail);
+    }
+
+    /** Phòng đang gợi ý được xếp theo tiêu chí nào (khớp với rankedBy của handleSearch). */
+    private static String orderLabel(String rankedBy) {
+        if (rankedBy == null) return "đầu tiên";
+        return switch (rankedBy) {
+            case "price" -> "rẻ nhất";
+            case "distance" -> "gần nhất";
+            case "semantic" -> "sát mô tả của bạn nhất";
+            case "personalized" -> "hợp với bạn nhất";
+            default -> "đầu tiên";
+        };
     }
 
     /** Người dùng có chỉ đích danh phòng nào không (dù có phân giải được hay không)? */

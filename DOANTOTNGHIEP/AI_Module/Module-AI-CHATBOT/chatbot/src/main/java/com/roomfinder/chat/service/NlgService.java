@@ -56,7 +56,17 @@ public class NlgService {
     }
 
     public NlgOutcome generate(String userMessage, List<Room> rooms, Filters filters, String relaxationNote) {
-        String userContent = buildUserContent(userMessage, rooms, filters, relaxationNote);
+        return generate(userMessage, rooms, filters, relaxationNote, rooms.size(), true);
+    }
+
+    /**
+     * @param totalMatches số phòng thật sự khớp bộ lọc — danh sách gửi LLM chỉ là tối đa top-K phòng đầu,
+     *                     không báo thì LLM sẽ nói "tìm được 5 phòng" dù khớp 13 phòng
+     * @param totalExact   {@code false}: {@code totalMatches} chỉ là số tối thiểu
+     */
+    public NlgOutcome generate(String userMessage, List<Room> rooms, Filters filters, String relaxationNote,
+                               long totalMatches, boolean totalExact) {
+        String userContent = buildUserContent(userMessage, rooms, filters, relaxationNote, totalMatches, totalExact);
 
         try {
             // Lượt 1
@@ -82,7 +92,8 @@ public class NlgService {
     private static final int DESCRIPTION_MAX_CHARS = 200;
 
     /** Serialize từ object phòng — §6.1 (KHÔNG nhét raw JSON). */
-    private String buildUserContent(String userMessage, List<Room> rooms, Filters filters, String relaxationNote) {
+    private String buildUserContent(String userMessage, List<Room> rooms, Filters filters, String relaxationNote,
+                                    long totalMatches, boolean totalExact) {
         StringBuilder sb = new StringBuilder();
         sb.append("[CONTEXT — DANH SÁCH PHÒNG]\n");
         if (rooms.isEmpty()) {
@@ -93,6 +104,11 @@ public class NlgService {
         sb.append("\n[BỘ LỌC ĐANG ÁP DỤNG]\n").append(filters.summary()).append("\n");
         if (relaxationNote != null) {
             sb.append("\n[LƯU Ý] Đã nới điều kiện: ").append(relaxationNote).append("\n");
+        }
+        if (totalMatches > rooms.size()) {
+            sb.append("\n[SỐ PHÒNG KHỚP] ").append(totalExact ? "" : "Ít nhất ").append(totalMatches)
+              .append(" phòng khớp bộ lọc; danh sách trên chỉ là ").append(rooms.size())
+              .append(" phòng đầu. Khi nói số phòng tìm được, dùng con số ").append(totalMatches).append(".\n");
         }
         sb.append("\n[USER]\n").append(userMessage);
         return sb.toString();

@@ -185,7 +185,7 @@ public class ChatbotServiceImpl implements ChatbotService {
             if (listings.size() < ai.rooms().size()) {
                 reply = listings.isEmpty() ? ROOMS_GONE_REPLY : reply + " " + ROOMS_GONE_NOTE;
             }
-            totalResults = listings.size();
+            totalResults = aiTotal(ai, listings.size());
             boolean clarify = "CLARIFY".equals(ai.path());
             missing = clarify ? List.of("location", "priceTo") : List.of();
             if (clarify && conv.getClarifyTurnCount() < maxClarify) {
@@ -198,7 +198,7 @@ public class ChatbotServiceImpl implements ChatbotService {
             if (intent == ChatbotIntent.OUT_OF_SCOPE) {
                 fallback = true;
             }
-            searchUrl = listings.isEmpty() ? null : buildSearchUrl(slotsFromAi(ai.activeFilters()));
+            searchUrl = listings.isEmpty() ? null : aiSearchUrl(ai.searchParams());
             turnSlotsJson = toJson(aiTurnInfo(ai));
         } else if (aiUnavailable && !RULE_REPLY_INTENTS.contains(result.intent())) {
             // ----- AI sập/timeout: báo lỗi, KHÔNG tìm phòng bằng luật (quyết định 2026-10-17) -----
@@ -228,7 +228,10 @@ public class ChatbotServiceImpl implements ChatbotService {
                 for (ListingSummaryResponse it : page.getContent()) {
                     listings.add(toItem(it));
                 }
-                reply = "Mình tìm được " + totalResults + " tin phù hợp. Bạn xem thử nhé:";
+                reply = "Mình tìm được " + totalResults + " tin phù hợp. "
+                        + (totalResults > listings.size()
+                            ? "Đây là " + listings.size() + " tin đầu tiên:"
+                            : "Bạn xem thử nhé:");
             }
             turnSlotsJson = toJson(result.slots());
         } else {
@@ -339,15 +342,46 @@ public class ChatbotServiceImpl implements ChatbotService {
         return m;
     }
 
-    /** Bộ lọc của chatbot AI → ChatSlots, chỉ để dựng link "xem thêm trên trang Tìm kiếm". */
-    private static ChatSlots slotsFromAi(Map<String, Object> f) {
-        return new ChatSlots(decimal(f.get("price_min")), decimal(f.get("price_max")),
-                decimal(f.get("area_min")), null, null, null, null, null, null, null, null,
-                f.get("location") instanceof String s ? s : null);
+    /**
+     * Tổng số phòng khớp của lượt AI (module trả {@code total_results}; thẻ phòng chỉ là tối đa top-K đầu).
+     * Phòng nào AI gợi ý mà nay không còn công khai thì trừ ra. Module cũ không trả tổng → số thẻ.
+     */
+    static int aiTotal(AiReply ai, int visibleCount) {
+        if (visibleCount == 0) {
+            return 0;
+        }
+        if (ai.totalResults() == null) {
+            return visibleCount;
+        }
+        long gone = Math.max(0, ai.rooms().size() - visibleCount);
+        return (int) Math.min(Integer.MAX_VALUE, Math.max(visibleCount, ai.totalResults() - gone));
     }
 
-    private static BigDecimal decimal(Object v) {
-        return v instanceof Number n ? new BigDecimal(n.toString()) : null;
+    /** Tham số trang Tìm kiếm (SearchPage.jsx, FILTER_KEYS + sort) mà link "xem tất cả" được phép mang. */
+    private static final Set<String> SEARCH_PAGE_PARAMS = Set.of(
+            "keyword", "categoryCode", "provinceId", "districtId", "wardId", "priceFrom", "priceTo",
+            "areaFrom", "areaTo", "amenityIds", "genderRequirement", "furnitureStatus", "toiletType",
+            "curfewType", "petAllowed", "parkingAvailable", "sort");
+
+    /**
+     * Link "xem tất cả" của lượt AI: dựng từ đúng bộ lọc module AI đã gửi tới /api/search/listings
+     * (khu vực đã quy ra tỉnh/quận/phường, tiện ích, loại phòng, giá sau khi nới) để trang Tìm kiếm ra
+     * cùng tập phòng với bot. Trước đây dựng lại từ active_filters: khu vực thành từ khóa, mất tiện ích
+     * và loại phòng → trang Tìm kiếm ra danh sách khác hẳn. Không có tham số (tìm theo bán kính quanh
+     * điểm mốc, hỏi chi tiết phòng…) → không có link.
+     */
+    static String aiSearchUrl(Map<String, String> params) {
+        if (params == null || params.isEmpty()) {
+            return null;
+        }
+        List<String> parts = new ArrayList<>();
+        params.forEach((key, value) -> {
+            if (SEARCH_PAGE_PARAMS.contains(key) && value != null && !value.isBlank()) {
+                parts.add(key + "=" + java.net.URLEncoder.encode(value, java.nio.charset.StandardCharsets.UTF_8));
+            }
+        });
+        boolean hasFilter = parts.stream().anyMatch(p -> !p.startsWith("sort="));
+        return hasFilter ? "/tim-kiem?" + String.join("&", parts) : null;
     }
 
     /** Phòng AI trả về (giữ thứ tự) còn công khai, dựng thẻ từ dữ liệu DB. */

@@ -8,6 +8,8 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Component;
+import org.springframework.util.LinkedMultiValueMap;
+import org.springframework.util.MultiValueMap;
 import org.springframework.web.util.UriComponentsBuilder;
 
 import java.math.BigDecimal;
@@ -17,6 +19,7 @@ import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -112,6 +115,16 @@ public class BackendRoomSource implements RoomSource {
 
     @Override
     public List<Room> search(Filters f, Double centerLat, Double centerLng, double radiusM, int limit) {
+        return searchPage(f, centerLat, centerLng, radiusM, limit).rooms();
+    }
+
+    /**
+     * Tổng số phòng khớp lấy từ {@code totalElements} của chính lần gọi API tìm kiếm (không tốn thêm
+     * lượt gọi). Theo bán kính thì tự lọc vòng tròn trên các tin đã lấy về, nên chỉ chính xác khi API
+     * trả hết tin trong khung chữ nhật (không vượt {@code pool-size}).
+     */
+    @Override
+    public RoomPage searchPage(Filters f, Double centerLat, Double centerLng, double radiusM, int limit) {
         boolean geo = centerLat != null && centerLng != null;
         // Lấy rộng rồi tự sắp ở đây: backend luôn đưa tin ĐẨY (promoted) lên đầu trước tiêu chí
         // sắp xếp, và theo bán kính chỉ lọc khung chữ nhật, chưa sắp theo khoảng cách
@@ -120,30 +133,17 @@ public class BackendRoomSource implements RoomSource {
                 .queryParam("page", 0)
                 .queryParam("size", props.getPoolSize())
                 .queryParam("sort", geo ? "publishedAt,desc" : "price,asc");
-
-        if (f.getPriceMin() != null) q.queryParam("priceFrom", f.getPriceMin());
-        if (f.getPriceMax() != null) q.queryParam("priceTo", f.getPriceMax());
-        if (f.getAreaMin() != null) q.queryParam("areaFrom", f.getAreaMin());
         if (geo) {
             q.queryParam("latitude", centerLat)
                     .queryParam("longitude", centerLng)
                     .queryParam("radiusKm", radiusM / 1000.0);
-        } else if (f.getLocation() != null) {
-            WebtroCatalog.Area area = catalog.resolveArea(f.getLocation());
-            if (area != null) {
-                q.queryParam("provinceId", area.provinceId()).queryParam("districtId", area.districtId());
-                if (area.wardId() != null) q.queryParam("wardId", area.wardId());
-            } else {
-                q.queryParam("keyword", f.getLocation());   // tên đường/khu không có trong danh mục
-            }
         }
-        applyUtilities(q, f);
-        List<String> categories = f.getRoomType() == null ? null : CATEGORY_BY_ROOM_TYPE.get(f.getRoomType());
-        (categories != null ? categories : RESIDENTIAL_CATEGORIES).forEach(c -> q.queryParam("categoryCode", c));
+        q.queryParams(filterParams(f, !geo));
 
         JsonNode page = api.getData(q.encode().build().toUri());
         List<JsonNode> items = new ArrayList<>();
         if (page != null) page.path("items").forEach(items::add);
+        long apiTotal = page == null ? 0 : page.path("totalElements").asLong(items.size());
 
         if (!geo) {
             // Sắp theo giá trên bản tóm tắt rồi chỉ lấy chi tiết của `limit` tin đầu.
@@ -153,7 +153,7 @@ public class BackendRoomSource implements RoomSource {
                     .limit(limit)
                     .map(it -> it.get("id").asLong())
                     .toList();
-            return loadInOrder(ids);
+            return new RoomPage(loadInOrder(ids), Math.max(apiTotal, items.size()), true);
         }
 
         // Theo bán kính: cần tọa độ từng tin (tâm phường lấy theo wardId trong chi tiết).
@@ -165,11 +165,11 @@ public class BackendRoomSource implements RoomSource {
                         r.getLatitude().doubleValue(), r.getLongitude().doubleValue()));
             }
         }
-        return rooms.stream()
+        List<Room> inCircle = rooms.stream()
                 .filter(r -> r.getDistanceM() != null && r.getDistanceM() <= radiusM)
                 .sorted(Comparator.comparingDouble(Room::getDistanceM))
-                .limit(limit)
                 .toList();
+        return new RoomPage(inCircle.stream().limit(limit).toList(), inCircle.size(), apiTotal <= items.size());
     }
 
     @Override
@@ -177,20 +177,63 @@ public class BackendRoomSource implements RoomSource {
         return loadInOrder(ids);
     }
 
+    /**
+     * Cùng bộ lọc với {@link #search} (không bán kính) nên trang Tìm kiếm ra đúng tập phòng bot đã
+     * lọc; sắp theo giá tăng dần như bot. Nhiều giá trị nối bằng dấu phẩy vì trang Tìm kiếm đọc mỗi
+     * tham số một giá trị ({@code categoryCode=A,B}), backend tự tách khi gắn vào danh sách.
+     */
+    @Override
+    public Map<String, String> webSearchParams(Filters f) {
+        Map<String, String> out = new LinkedHashMap<>();
+        filterParams(f, true).forEach((key, values) -> out.put(key, String.join(",", values)));
+        out.put("sort", "price,asc");
+        return out;
+    }
+
     // --- Helpers ---------------------------------------------------------
 
-    private void applyUtilities(UriComponentsBuilder q, Filters f) {
+    /**
+     * Tham số lọc của {@code /api/search/listings} — nguồn DUY NHẤT cho cả truy vấn của bot lẫn link
+     * trang Tìm kiếm. {@code withLocation = false} khi tìm theo bán kính (khu vực do tọa độ quyết định).
+     */
+    private MultiValueMap<String, String> filterParams(Filters f, boolean withLocation) {
+        MultiValueMap<String, String> p = new LinkedMultiValueMap<>();
+        if (f.getPriceMin() != null) p.add("priceFrom", String.valueOf(f.getPriceMin()));
+        if (f.getPriceMax() != null) p.add("priceTo", String.valueOf(f.getPriceMax()));
+        if (f.getAreaMin() != null) p.add("areaFrom", String.valueOf(f.getAreaMin()));
+        if (withLocation && f.getLocation() != null) {
+            WebtroCatalog.Area area = catalog.resolveArea(f.getLocation());
+            if (area != null) {
+                p.add("provinceId", String.valueOf(area.provinceId()));
+                p.add("districtId", String.valueOf(area.districtId()));
+                if (area.wardId() != null) p.add("wardId", String.valueOf(area.wardId()));
+            } else {
+                p.add("keyword", f.getLocation());   // tên đường/khu không có trong danh mục
+            }
+        }
+        applyUtilities(p, f);
+        List<String> categories = f.getRoomType() == null ? null : CATEGORY_BY_ROOM_TYPE.get(f.getRoomType());
+        (categories != null ? categories : RESIDENTIAL_CATEGORIES).forEach(c -> p.add("categoryCode", c));
+        return p;
+    }
+
+    private void applyUtilities(MultiValueMap<String, String> p, Filters f) {
         if (f.getUtilities() == null) return;
         for (String key : f.getUtilities()) {
             String[] column = COLUMN_PARAM_BY_UTILITY.get(key);
             if (column != null) {
-                q.queryParam(column[0], column[1]);
+                if (!column[1].equals(p.getFirst(column[0]))) p.add(column[0], column[1]);
                 continue;
             }
             String code = AMENITY_CODE_BY_UTILITY.get(key);
             Long id = code == null ? null : catalog.amenityId(code);
-            if (id != null) q.queryParam("amenityIds", id);
-            else log.debug("Tiện ích '{}' chưa có trên web — bỏ qua khi lọc", key);
+            if (id != null) {
+                if (!p.getOrDefault("amenityIds", List.of()).contains(String.valueOf(id))) {
+                    p.add("amenityIds", String.valueOf(id));
+                }
+            } else {
+                log.debug("Tiện ích '{}' chưa có trên web — bỏ qua khi lọc", key);
+            }
         }
     }
 
