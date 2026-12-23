@@ -40,6 +40,18 @@ public class RuleBasedNluService implements NluService {
 
     private static final List<String> PRICE_MIN_CUES = List.of("trên", "hơn", "từ", "tối thiểu");
 
+    // Khoảng giá "3tr-5tr", "3 đến 5 triệu", "2tr5-3", "3.000.000 - 5.000.000". Ít nhất MỘT vế phải
+    // có đơn vị tiền (hoặc cả hai là số đầy đủ) để "20-25m2", "1-2 người" không thành khoảng giá.
+    private static final String MONEY_UNIT = "(?:triệu|trieu|tr|củ|cu|chai|nghìn|nghin|ngàn|ngan|k)(?!\\p{L})";
+    private static final String NUM = "\\d+(?:[.,]\\d+)?";
+    private static final String WITH_UNIT = NUM + "\\s*" + MONEY_UNIT + "\\d*";
+    private static final String FULL_VND = "(?:\\d{6,}|\\d{1,3}(?:[.,]\\d{3}){2,})";
+    private static final String RANGE_SEP = "\\s*(?:-|–|~|đến|tới|den|toi)\\s*";
+    private static final Pattern PRICE_RANGE_TOKEN = Pattern.compile(
+        "(?:" + WITH_UNIT + "|" + NUM + ")" + RANGE_SEP + WITH_UNIT
+        + "|" + WITH_UNIT + RANGE_SEP + NUM + "(?![\\d.,]*\\s*(?:m2|m²|m\\b|người|ng\\b|phòng))"
+        + "|" + FULL_VND + RANGE_SEP + FULL_VND);
+
     // Tham chiếu phòng theo thứ tự: "phòng 1", "phòng số 2", "so sánh phòng 1 và 2".
     // Lookahead loại số đi kèm đơn vị để "phòng 3 triệu"/"phòng 20m2" không thành ref.
     private static final String NOT_A_UNIT = "(?!\\s*(?:triệu|tr|củ|chai|nghìn|ngàn|k|m2|m²|\\d))";
@@ -58,8 +70,13 @@ public class RuleBasedNluService implements NluService {
         Filters f = new Filters();
 
         // --- Entities ---
+        Matcher rm = PRICE_RANGE_TOKEN.matcher(lower);
+        PriceNormalizer.PriceRange range = rm.find() ? PriceNormalizer.normalizeRange(rm.group()) : null;
         Matcher pm = PRICE_TOKEN.matcher(lower);
-        if (pm.find()) {
+        if (range != null && range.isRange()) {
+            f.setPriceMin(range.min());
+            f.setPriceMax(range.max());
+        } else if (pm.find()) {
             Long price = PriceNormalizer.normalize(pm.group(2));
             if (price != null) {
                 String before = pm.group(1);

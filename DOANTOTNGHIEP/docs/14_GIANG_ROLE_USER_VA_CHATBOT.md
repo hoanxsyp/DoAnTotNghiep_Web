@@ -475,11 +475,11 @@ Khi trình bày, lưu ý hai điểm. Chênh lệch ý định giữa PhoBERT v�
 
 ## 5. Chỗ code chưa khớp yêu cầu
 
-Các điểm dưới đây thấy khi đọc code. Mục 3 đã sửa ngày 22/12/2026, các mục khác chưa sửa.
+Các điểm dưới đây thấy khi đọc code. Mục 3 đã sửa ngày 22/12/2026, mục 1 đã sửa ngày 24/12/2026, các mục khác chưa sửa.
 
 | # | Mức | Vấn đề | Vị trí |
 |---|---|---|---|
-| 1 | Cao | **Giá có dấu phẩy/chấm bị hiểu sai 10 lần.** "3,5 triệu" → xóa dấu thành "35 triệu" → 35.000.000. Dữ liệu thật của nhóm có câu "tc 3,5tr". Test hiện có không phủ dạng này | [PriceNormalizer.java:26](../AI_Module/Module-AI-CHATBOT/chatbot/src/main/java/com/roomfinder/chat/normalizer/PriceNormalizer.java#L26) |
+| 1 | ~~Cao~~ Đã sửa | ~~**Giá có dấu phẩy/chấm bị hiểu sai 10 lần.**~~ Đã sửa 24/12/2026. Trước đây "3,5 triệu" bị xóa dấu thành "35 triệu"; khoảng giá "từ 3tr đến 5củ" chỉ ra giá trần 3 triệu; "2tr500" ra 52 triệu. Nay `PriceNormalizer.normalizeRange` đọc số thập phân, "rưỡi", phần lẻ và khoảng giá; `LocalNluServiceImpl.applyPrice` đặt cả giá sàn lẫn giá trần cho khoảng giá, và từ chỉ giá trần ("rẻ hơn", "dưới") thắng nhãn `PRICE_MIN` của NER. Có 56 ca trong `PriceNormalizerTest` | [PriceNormalizer.java](../AI_Module/Module-AI-CHATBOT/chatbot/src/main/java/com/roomfinder/chat/normalizer/PriceNormalizer.java), [LocalNluServiceImpl.java](../AI_Module/Module-AI-CHATBOT/chatbot/src/main/java/com/roomfinder/chat/service/LocalNluServiceImpl.java) |
 | 2 | Cao | **Phát hiện refresh token bị dùng lại nhưng không thu hồi được cả họ.** `refresh()` gọi `revokeFamily` rồi ném lỗi trong `@Transactional` không có `noRollbackFor`, nên việc thu hồi bị rollback | [AuthServiceImpl.java:331](../backend_webtro/src/main/java/com/webtro/modules/auth/service/impl/AuthServiceImpl.java#L331) |
 | 3 | ~~Cao~~ Đã sửa | **Chatbot báo đã đặt lịch nhưng không tạo gì.** Đã sửa 22/12/2026: bot nói rõ không đặt lịch thay được và hướng dẫn bấm nút "Thuê phòng" trên trang tin | `ChatOrchestrator.handleBooking` |
 | 4 | Cao | **Phòng sai giới tính/loại tin** (BUG-15): NLU không có nhãn giới tính, `visibleItems()` chỉ kiểm tin công khai. Hướng sửa ở [tài liệu 12](12_HUONG_SUA_BUG15_CHATBOT.md) | `ChatbotServiceImpl.visibleItems` |

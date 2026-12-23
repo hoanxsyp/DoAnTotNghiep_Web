@@ -130,6 +130,38 @@ public class LocalNluServiceImpl implements NluService {
         return MIN_BEFORE.matcher(before).find() || MIN_AFTER.matcher(after).find();
     }
 
+    /**
+     * Gán một span giá vào bộ lọc. Khoảng giá ("3tr đến 5củ", "3-5tr") — NER gán cả khoảng thành MỘT
+     * span — thì đặt cả giá sàn lẫn giá trần. Một mức giá: span {@code PRICE_MIN} hoặc có từ chỉ
+     * hướng ("từ", "trên", "trở lên") là giá sàn, còn lại là giá trần.
+     */
+    static void applyPrice(Filters f, String label, String span, int start, int end, String message) {
+        PriceNormalizer.PriceRange r = PriceNormalizer.normalizeRange(span);
+        if (r == null) return;
+        if (r.isRange()) {
+            f.setPriceMin(r.min());
+            f.setPriceMax(r.max());
+            return;
+        }
+        // Từ chỉ giá TRẦN thắng cả nhãn PRICE_MIN của NER: PhoBERT từng gán "rẻ hơn 3 củ" là PRICE_MIN.
+        boolean min = !hasMaxCue(message, start, end)
+                && ("PRICE_MIN".equals(label) || isMinPrice(message, start, end, span));
+        if (min) f.setPriceMin(r.value());
+        else f.setPriceMax(r.value());
+    }
+
+    /** "dưới 3tr", "tối đa", "không quá", "max", "&lt;" đứng trước giá → tối đa. */
+    private static final Pattern PLAIN_MAX_BEFORE = Pattern.compile(
+            "(?:^|\\s)(?:duoi|toi da|khong qua|max|<=?)\\s*$");
+
+    /** Quanh span có từ chỉ giá TRẦN ("rẻ hơn", "dưới", "tối đa", "đổ lại", "trở xuống"…). */
+    static boolean hasMaxCue(String message, int start, int end) {
+        String before = strip(message.substring(Math.max(0, start - 12), Math.max(0, Math.min(start, message.length()))));
+        String after = strip(message.substring(Math.min(end, message.length()), Math.min(message.length(), end + 12)));
+        return MAX_AFTER.matcher(after).find() || MAX_BEFORE.matcher(before).find()
+                || PLAIN_MAX_BEFORE.matcher(before).find();
+    }
+
     private NluResult toNluResult(NluServiceResponse r, String message) {
         NluResult out = new NluResult();
         out.setIntent(Intent.fromCode(r.intent()));
@@ -140,12 +172,7 @@ public class LocalNluServiceImpl implements NluService {
             String text = s.text();
             if (text == null || text.isBlank()) continue;
             switch (s.label()) {
-                case "PRICE_MAX" -> {
-                    Long price = PriceNormalizer.normalize(text);
-                    if (isMinPrice(message, s.start(), s.end(), text)) f.setPriceMin(price);
-                    else f.setPriceMax(price);
-                }
-                case "PRICE_MIN" -> f.setPriceMin(PriceNormalizer.normalize(text));
+                case "PRICE_MAX", "PRICE_MIN" -> applyPrice(f, s.label(), text, s.start(), s.end(), message);
                 case "LOCATION"  -> f.setLocation(text);
                 case "POI"       -> f.setPoi(text);
                 case "RADIUS"    -> f.setRadiusM(parseRadiusM(text));

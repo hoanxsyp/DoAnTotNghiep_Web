@@ -827,11 +827,11 @@ Gói `MESSAGE_CREATED` dựng theo góc nhìn người gửi nên `sentByMe` lu�
 
 ## 8. Các điểm yếu cần biết trước
 
-Đây là kết quả đọc code. Riêng lỗi 1 đã được mô phỏng lại logic bằng script. Lỗi 5 đã sửa ngày 22/12/2026, các mục còn lại chưa sửa.
+Đây là kết quả đọc code. Lỗi 5 đã sửa ngày 22/12/2026, lỗi 1 đã sửa ngày 24/12/2026, các mục còn lại chưa sửa.
 
 | # | Vấn đề | Vị trí | Hướng sửa |
 |---|---|---|---|
-| 1 | "3,5 triệu" bị hiểu thành 35 triệu vì dấu phẩy bị xóa | [PriceNormalizer.java](../AI_Module/Module-AI-CHATBOT/chatbot/src/main/java/com/roomfinder/chat/normalizer/PriceNormalizer.java#L24), hàm `normalize` | Đọc phần thập phân trước khi xóa dấu |
+| 1 | ~~"3,5 triệu" bị hiểu thành 35 triệu vì dấu phẩy bị xóa~~ **Đã sửa 24/12/2026**: đọc đúng số thập phân, "rưỡi", "2tr500"; khoảng giá "từ 3tr đến 5củ" ra đủ giá sàn 3 triệu và giá trần 5 triệu | [PriceNormalizer.java](../AI_Module/Module-AI-CHATBOT/chatbot/src/main/java/com/roomfinder/chat/normalizer/PriceNormalizer.java), hàm `normalizeRange` | Đã làm |
 | 2 | Phát hiện token dùng lại nhưng việc thu hồi bị hoàn tác | `AuthServiceImpl` dòng 304, 331 | `noRollbackFor` |
 | 3 | Captcha chỉ kiểm tra "có gửi chuỗi", không xác minh với nhà cung cấp. Gửi chuỗi bất kỳ là qua | `AuthServiceImpl` dòng 248 | Gọi API xác minh captcha |
 | 4 | `failed_login_count` tăng rồi ném lỗi nên không được lưu. Khóa 15 phút vẫn chạy vì dùng Redis | `AuthServiceImpl` dòng 231, 782 | `noRollbackFor` |

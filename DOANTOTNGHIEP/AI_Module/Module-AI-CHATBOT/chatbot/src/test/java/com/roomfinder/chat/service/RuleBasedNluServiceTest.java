@@ -111,4 +111,49 @@ class RuleBasedNluServiceTest {
         assertTrue(f.getUtilities().contains("private_bathroom"), f.getUtilities().toString());
         assertEquals(3_000_000L, f.getPriceMax());
     }
+
+    /** Khoảng giá trong cả câu → đủ giá sàn và giá trần (trước đây chỉ lấy được một đầu). */
+    @Test
+    void priceRangeSetsBothBounds() {
+        String[] sentences = {
+            "tìm phòng giá từ 3tr đến 5củ",
+            "Tìm phòng 3tr-5tr ở Cầu Giấy",
+            "phòng 3 đến 5 triệu",
+            "tc 3-5tr nhé",
+            "phong tu 3 cu den 5 cu",
+            "tìm phòng 3.000.000 - 5.000.000",
+        };
+        for (String s : sentences) {
+            Filters f = parse(s);
+            assertEquals(3_000_000L, f.getPriceMin(), s);
+            assertEquals(5_000_000L, f.getPriceMax(), s);
+        }
+        Filters f = parse("tầm 2tr5-3tr ở Thanh Xuân");
+        assertEquals(2_500_000L, f.getPriceMin());
+        assertEquals(3_000_000L, f.getPriceMax());
+        assertEquals("Thanh Xuân", f.getLocation());
+    }
+
+    /** Số có dấu nối nhưng là diện tích / số người, không phải khoảng giá. */
+    @Test
+    void areaOrOccupantRangeIsNotAPriceRange() {
+        Filters f = parse("phòng 20-25m2 dưới 3tr");
+        assertNull(f.getPriceMin());
+        assertEquals(3_000_000L, f.getPriceMax());
+
+        f = parse("phòng cho 1-2 người tầm 3tr");
+        assertNull(f.getPriceMin());
+        assertEquals(3_000_000L, f.getPriceMax());
+
+        f = parse("phòng 3tr cho 1-2 người");
+        assertNull(f.getPriceMin());
+        assertEquals(3_000_000L, f.getPriceMax());
+    }
+
+    /** "3,5tr" từng bị xóa dấu phẩy thành 35 triệu. */
+    @Test
+    void decimalPriceIsNotTenTimesTooHigh() {
+        assertEquals(3_500_000L, parse("tc 3,5tr ở Cầu Giấy").getPriceMax());
+        assertEquals(3_500_000L, parse("phòng dưới 3.5 triệu").getPriceMax());
+    }
 }
