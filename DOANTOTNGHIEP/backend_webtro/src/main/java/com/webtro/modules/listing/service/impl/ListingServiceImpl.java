@@ -540,6 +540,11 @@ public class ListingServiceImpl implements ListingService {
     public ListingActionResponse unhide(Long id) {
         Listing listing = loadAlive(id);
         requireOwner(listing);
+        // Tin bị kiểm duyệt ẩn (có auto_hidden_at) chỉ kiểm duyệt viên/admin mới bỏ ẩn được; tin do
+        // chính chủ trọ ẩn thì không có dấu này nên vẫn tự hiện lại được.
+        if (listing.getAutoHiddenAt() != null) {
+            throw new BusinessRuleException(ErrorCode.LISTING_HIDDEN_BY_MODERATION);
+        }
         if (listing.getExpiredAt() != null && !listing.getExpiredAt().isAfter(Instant.now())) {
             throw new BusinessRuleException(ErrorCode.LISTING_ALREADY_EXPIRED);
         }

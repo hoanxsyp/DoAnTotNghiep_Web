@@ -129,6 +129,8 @@ public enum ErrorCode {
     LISTING_NOT_ACTIVE(HttpStatus.UNPROCESSABLE_ENTITY, "Tin đăng hiện không hiển thị công khai"),
     LISTING_ALREADY_EXPIRED(HttpStatus.UNPROCESSABLE_ENTITY, "Tin đã hết hạn hiển thị"),
     LISTING_ALREADY_HIDDEN(HttpStatus.CONFLICT, "Tin đã ở trạng thái ẩn"),
+    LISTING_HIDDEN_BY_MODERATION(HttpStatus.UNPROCESSABLE_ENTITY,
+            "Tin đang bị kiểm duyệt ẩn nên bạn không thể tự hiển thị lại. Vui lòng liên hệ kiểm duyệt viên"),
     LISTING_ALREADY_CLOSED(HttpStatus.CONFLICT, "Tin đã được đóng"),
     LISTING_ALREADY_APPROVED(HttpStatus.CONFLICT, "Tin đã được duyệt"),
     RENEW_FREE_QUOTA_EXCEEDED(HttpStatus.PAYMENT_REQUIRED, "Bạn đã dùng hết {n} lượt gia hạn miễn phí trong tháng. Vui lòng mua gói gia hạn"),

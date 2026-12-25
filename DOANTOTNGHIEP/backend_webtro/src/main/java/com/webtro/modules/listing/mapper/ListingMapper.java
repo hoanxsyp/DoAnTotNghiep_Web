@@ -373,7 +373,8 @@ public class ListingMapper {
         if (stateMachine.canTransition(s, ListingEvent.HIDE_BY_OWNER)) {
             actions.add("HIDE");
         }
-        if (stateMachine.canTransition(s, ListingEvent.UNHIDE_BY_OWNER)) {
+        // Tin bị kiểm duyệt ẩn: chủ trọ không có nút bỏ ẩn (chỉ kiểm duyệt viên/admin).
+        if (stateMachine.canTransition(s, ListingEvent.UNHIDE_BY_OWNER) && l.getAutoHiddenAt() == null) {
             actions.add("UNHIDE");
         }
         if (stateMachine.canTransition(s, ListingEvent.CLOSE)) {

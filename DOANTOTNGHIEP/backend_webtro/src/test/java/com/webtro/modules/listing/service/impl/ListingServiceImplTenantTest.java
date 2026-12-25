@@ -317,6 +317,33 @@ class ListingServiceImplTenantTest {
         assertEquals(ErrorCode.LISTING_ALREADY_EXPIRED, ex.getErrorCode());
     }
 
+    @Test
+    @DisplayName("UT-RM-12b Tin do chính chủ ẩn (không có auto_hidden_at) → chủ tự hiện lại được")
+    void unhideOwnerHiddenListing() {
+        Listing l = listing(TENANT_ID, ListingStatus.HIDDEN);
+        l.setExpiredAt(Instant.now().plus(Duration.ofDays(10)));
+        stubListing(l);
+
+        var response = service.unhide(LISTING_ID);
+
+        assertEquals(ListingStatus.ACTIVE.name(), response.getStatus());
+    }
+
+    @Test
+    @DisplayName("UT-RM-12c Tin bị kiểm duyệt ẩn (có auto_hidden_at) → chủ không tự hiện lại, LISTING_HIDDEN_BY_MODERATION")
+    void unhideModeratedListingForbidden() {
+        Listing l = listing(TENANT_ID, ListingStatus.HIDDEN);
+        l.setExpiredAt(Instant.now().plus(Duration.ofDays(10)));
+        l.setAutoHiddenAt(Instant.now().minus(Duration.ofHours(1)));
+        l.setAutoHideReason("Vi phạm sau khi xử lý báo cáo");
+        stubListing(l);
+
+        BusinessException ex = assertThrows(BusinessRuleException.class, () -> service.unhide(LISTING_ID));
+
+        assertEquals(ErrorCode.LISTING_HIDDEN_BY_MODERATION, ex.getErrorCode());
+        assertEquals(ListingStatus.HIDDEN, l.getStatus());
+    }
+
     @ParameterizedTest(name = "UT-RM-13 Đóng tin đang {0} → LISTING_INVALID_TRANSITION")
     @EnumSource(value = ListingStatus.class, names = {"DRAFT", "PENDING", "REJECTED", "EXPIRED"})
     void closeOnlyFromActiveOrHidden(ListingStatus status) {
